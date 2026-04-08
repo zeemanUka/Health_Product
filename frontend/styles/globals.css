@@ -1,0 +1,311 @@
+:root {
+  color-scheme: light;
+  --canvas: #f4efe7;
+  --surface: #fff9f2;
+  --surface-strong: #e8ddd0;
+  --panel: #f0e5d6;
+  --accent: #cb5b37;
+  --accent-strong: #a94729;
+  --support: #20685f;
+  --ink: #18201d;
+  --muted: #5f6964;
+  --line: #d5c8b6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.site-frame {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1180px;
+  margin: 0 auto 32px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.brandmark {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.topnav {
+  display: flex;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.hero,
+.workflow-band,
+.readiness-grid,
+.app-page {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.hero-copy,
+.hero-panel,
+.feature-card,
+.band-card,
+.task-panel {
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: var(--surface);
+}
+
+.hero-copy {
+  padding: 40px;
+}
+
+.hero-copy h1,
+.app-hero h1 {
+  margin: 0 0 18px;
+  font-size: clamp(2.8rem, 4vw, 4.8rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.supporting-copy {
+  max-width: 42rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  color: var(--support);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.primary-action,
+.secondary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.primary-action {
+  background: var(--accent);
+  color: #fff7f1;
+}
+
+.primary-action:hover {
+  background: var(--accent-strong);
+}
+
+.secondary-action {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.hero-panel {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 168px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--panel);
+}
+
+.hero-stat span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.hero-stat strong {
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.accent-panel {
+  background: #e8c7bb;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1180px;
+  margin: 0 auto 24px;
+}
+
+.feature-card {
+  padding: 28px;
+}
+
+.feature-card h2,
+.task-panel h2,
+.band-copy h2,
+.readiness-copy h2 {
+  margin: 0 0 12px;
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+}
+
+.feature-card p,
+.band-card p,
+.task-list li,
+.readiness-list li {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.workflow-band,
+.readiness-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.band-copy,
+.readiness-copy {
+  padding: 12px 0;
+}
+
+.band-card {
+  padding: 28px;
+  background: var(--surface-strong);
+}
+
+.readiness-list,
+.task-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.readiness-list li,
+.task-list li {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.app-page {
+  padding: 24px;
+}
+
+.app-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: var(--surface);
+}
+
+.task-panel {
+  padding: 28px;
+}
+
+@media (max-width: 960px) {
+  .hero,
+  .feature-grid,
+  .workflow-band,
+  .readiness-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-hero,
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .topnav {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-frame {
+    padding: 16px;
+  }
+
+  .hero-copy,
+  .app-hero,
+  .feature-card,
+  .band-card,
+  .task-panel {
+    padding: 22px;
+  }
+
+  .hero-copy h1,
+  .app-hero h1 {
+    font-size: 2.4rem;
+  }
+}
