@@ -1,7 +1,10 @@
 from dataclasses import dataclass
+from email.message import EmailMessage
+from email.utils import make_msgid
 from functools import lru_cache
-
-import httpx
+import smtplib
+import socket
+import ssl
 
 from app.core.config import get_settings
 
@@ -28,73 +31,109 @@ class EmailSendResult:
     provider_message_id: str
 
 
-class ResendEmailService:
+class SMTPEmailService:
     def __init__(
         self,
-        api_key: str | None,
-        api_url: str,
+        host: str | None,
+        port: int,
+        username: str | None,
+        password: str | None,
+        use_tls: bool,
+        use_starttls: bool,
         timeout_seconds: float,
     ):
-        self.api_key = api_key
-        self.api_url = api_url
+        self.host = host
+        self.port = port
+        self.username = username
+        self.password = password
+        self.use_tls = use_tls
+        self.use_starttls = use_starttls
         self.timeout_seconds = timeout_seconds
 
     def send_email(self, payload: EmailSendRequest) -> EmailSendResult:
-        if not self.api_key:
-            raise EmailDeliveryError("Resend is not configured", status_code=503)
+        if not self.host:
+            raise EmailDeliveryError("SMTP is not configured", status_code=503)
 
-        headers = {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json",
-            "Idempotency-Key": payload.idempotency_key,
-        }
-        body = {
-            "from": build_sender_value(payload.from_name, payload.from_email),
-            "to": [payload.to_email],
-            "subject": payload.subject,
-            "text": payload.text,
-        }
+        if self.use_tls and self.use_starttls:
+            raise EmailDeliveryError(
+                "SMTP TLS configuration is invalid",
+                status_code=503,
+            )
+
+        message_id = make_msgid(domain=extract_message_domain(payload.from_email))
+        message = EmailMessage()
+        message["From"] = build_sender_value(payload.from_name, payload.from_email)
+        message["To"] = payload.to_email
+        message["Subject"] = payload.subject
+        message["Message-ID"] = message_id
+        message["X-Idempotency-Key"] = payload.idempotency_key
+        message.set_content(payload.text)
 
         try:
-            response = httpx.post(
-                self.api_url,
-                headers=headers,
-                json=body,
-                timeout=self.timeout_seconds,
-            )
-            response.raise_for_status()
-        except httpx.TimeoutException as exc:
-            raise EmailDeliveryError("Resend request timed out", status_code=504) from exc
-        except httpx.HTTPStatusError as exc:
-            raise EmailDeliveryError(
-                extract_resend_error(exc.response),
-                status_code=map_resend_status_code(exc.response.status_code),
-            ) from exc
-        except httpx.HTTPError as exc:
-            raise EmailDeliveryError("Resend request failed", status_code=502) from exc
-
-        try:
-            payload_data = response.json()
-        except ValueError as exc:
-            raise EmailDeliveryError(
-                "Resend returned a non-JSON response",
-                status_code=502,
-            ) from exc
-
-        message_id = payload_data.get("id") if isinstance(payload_data, dict) else None
-        if not isinstance(message_id, str) or not message_id.strip():
-            raise EmailDeliveryError(
-                "Resend response did not include an email ID",
-                status_code=502,
-            )
+            if self.use_tls:
+                with smtplib.SMTP_SSL(
+                    self.host,
+                    self.port,
+                    timeout=self.timeout_seconds,
+                    context=ssl.create_default_context(),
+                ) as server:
+                    send_via_server(server, self, message)
+            else:
+                with smtplib.SMTP(
+                    self.host,
+                    self.port,
+                    timeout=self.timeout_seconds,
+                ) as server:
+                    send_via_server(server, self, message)
+        except (socket.timeout, TimeoutError) as exc:
+            raise EmailDeliveryError("SMTP request timed out", status_code=504) from exc
+        except smtplib.SMTPAuthenticationError as exc:
+            raise EmailDeliveryError("SMTP authentication failed", status_code=503) from exc
+        except (
+            smtplib.SMTPRecipientsRefused,
+            smtplib.SMTPSenderRefused,
+            smtplib.SMTPDataError,
+        ) as exc:
+            raise EmailDeliveryError(extract_smtp_error(exc), status_code=409) from exc
+        except (
+            smtplib.SMTPConnectError,
+            smtplib.SMTPServerDisconnected,
+            smtplib.SMTPException,
+            OSError,
+        ) as exc:
+            raise EmailDeliveryError("SMTP request failed", status_code=502) from exc
 
         return EmailSendResult(provider_message_id=message_id)
+
+
+def send_via_server(
+    server: smtplib.SMTP,
+    service: SMTPEmailService,
+    message: EmailMessage,
+) -> None:
+    server.ehlo()
+
+    if service.use_starttls:
+        server.starttls(context=ssl.create_default_context())
+        server.ehlo()
+
+    if service.username:
+        server.login(service.username, service.password or "")
+
+    server.send_message(message)
 
 
 def build_sender_value(sender_name: str | None, sender_email: str) -> str:
     if sender_name:
         return f"{sender_name} <{sender_email}>"
     return sender_email
+
+
+def extract_message_domain(sender_email: str) -> str:
+    parts = sender_email.rsplit("@", 1)
+    if len(parts) == 2 and parts[1].strip():
+        return parts[1].strip()
+    return "localhost"
 
 
 def build_visit_email_idempotency_key(
@@ -104,37 +143,33 @@ def build_visit_email_idempotency_key(
     return f"visit-email/{visit_id}/{visit_updated_at_iso}"
 
 
-def extract_resend_error(response: httpx.Response) -> str:
-    try:
-        payload = response.json()
-    except ValueError:
-        return "Resend request failed"
+def extract_smtp_error(exc: Exception) -> str:
+    smtp_error = getattr(exc, "smtp_error", None)
+    if isinstance(smtp_error, bytes):
+        try:
+            return smtp_error.decode().strip()
+        except UnicodeDecodeError:
+            return "SMTP request failed"
 
-    if isinstance(payload, dict):
-        message = payload.get("message")
-        if isinstance(message, str) and message.strip():
-            return message.strip()
+    if isinstance(smtp_error, str) and smtp_error.strip():
+        return smtp_error.strip()
 
-        name = payload.get("name")
-        if isinstance(name, str) and name.strip():
-            return name.strip()
+    recipients = getattr(exc, "recipients", None)
+    if isinstance(recipients, dict) and recipients:
+        return "SMTP recipient was refused"
 
-    return "Resend request failed"
-
-
-def map_resend_status_code(status_code: int) -> int:
-    if status_code in {400, 409, 422}:
-        return 409
-    if status_code in {401, 403, 429, 500, 502, 503, 504}:
-        return 503
-    return 502
+    return "SMTP request failed"
 
 
 @lru_cache
-def get_resend_email_service() -> ResendEmailService:
+def get_email_service() -> SMTPEmailService:
     settings = get_settings()
-    return ResendEmailService(
-        api_key=settings.resend_api_key,
-        api_url=settings.resend_api_url,
-        timeout_seconds=settings.resend_timeout_seconds,
+    return SMTPEmailService(
+        host=settings.smtp_host,
+        port=settings.smtp_port,
+        username=settings.smtp_username,
+        password=settings.smtp_password,
+        use_tls=settings.smtp_use_tls,
+        use_starttls=settings.smtp_use_starttls,
+        timeout_seconds=settings.smtp_timeout_seconds,
     )

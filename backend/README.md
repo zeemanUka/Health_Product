@@ -8,7 +8,7 @@ This folder contains the FastAPI backend for the clinician-facing consultation p
 - `clerk_user_id`-scoped user, patient, tag, visit, and settings data
 - placeholder subscription gating
 - OpenRouter-backed consultation transforms
-- Resend-backed patient email delivery
+- SMTP-backed patient email delivery
 - SQLite persistence with SQLAlchemy and Alembic
 
 ## Current API Surface
@@ -60,13 +60,17 @@ Copy `.env.example` to `.env`.
 - `OPENROUTER_SITE_URL`
 - `OPENROUTER_APP_NAME`
 
-### Resend
+### SMTP
 
-- `RESEND_API_KEY`
-- `RESEND_API_URL`
-- `RESEND_TIMEOUT_SECONDS`
-- `RESEND_FROM_EMAIL`
-- `RESEND_FROM_NAME`
+- `SMTP_HOST`
+- `SMTP_PORT`
+- `SMTP_USERNAME`
+- `SMTP_PASSWORD`
+- `SMTP_USE_TLS`
+- `SMTP_USE_STARTTLS`
+- `SMTP_TIMEOUT_SECONDS`
+- `SMTP_FROM_EMAIL`
+- `SMTP_FROM_NAME`
 
 ## Local Development
 
@@ -151,7 +155,7 @@ Required transform-related env:
 
 ## Email Delivery Behavior
 
-The email layer keeps provider credentials on the backend and sends through Resend.
+The email layer keeps provider credentials on the backend and sends through SMTP.
 
 - sender defaults are stored per clinician through `/api/settings/email`
 - the effective sender can fall back to configured backend defaults
@@ -162,8 +166,8 @@ The email layer keeps provider credentials on the backend and sends through Rese
 
 Required email-related env:
 
-- `RESEND_API_KEY`
-- `RESEND_FROM_EMAIL`
+- `SMTP_HOST`
+- `SMTP_FROM_EMAIL`
 
 ## Docker
 
@@ -192,7 +196,7 @@ Production requirements:
 
 - mount a persistent disk or volume for the SQLite file
 - set `SQLITE_PATH` to the mounted storage path
-- set production Clerk, OpenRouter, and Resend env vars
+- set production Clerk, OpenRouter, and SMTP env vars
 - run `alembic upgrade head`
 - set `FRONTEND_ORIGINS` to the deployed frontend origin
 

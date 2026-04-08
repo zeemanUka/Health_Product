@@ -19,11 +19,15 @@ class Settings(BaseSettings):
     openrouter_timeout_seconds: float = 45.0
     openrouter_site_url: str | None = None
     openrouter_app_name: str | None = None
-    resend_api_key: str | None = None
-    resend_api_url: str = "https://api.resend.com/emails"
-    resend_timeout_seconds: float = 30.0
-    resend_from_email: str | None = None
-    resend_from_name: str | None = "CareScript"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_use_tls: bool = False
+    smtp_use_starttls: bool = True
+    smtp_timeout_seconds: float = 30.0
+    smtp_from_email: str | None = None
+    smtp_from_name: str | None = "CareScript"
 
     model_config = SettingsConfigDict(
         env_file=".env",

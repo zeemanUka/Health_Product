@@ -10,9 +10,9 @@ from app.schemas.transform import NoteTransformInput
 from app.services.email import (
     EmailDeliveryError,
     EmailSendRequest,
-    ResendEmailService,
+    SMTPEmailService,
     build_visit_email_idempotency_key,
-    get_resend_email_service,
+    get_email_service,
 )
 from app.services.settings import build_effective_sender
 from app.services.settings import (
@@ -42,7 +42,7 @@ TransformServiceDependency = Annotated[
     NoteTransformService, Depends(get_note_transform_service)
 ]
 EmailServiceDependency = Annotated[
-    ResendEmailService, Depends(get_resend_email_service)
+    SMTPEmailService, Depends(get_email_service)
 ]
 
 

@@ -1,8 +1,9 @@
 from app.main import app
+from app.core.config import get_settings
 from app.services.email import (
     EmailDeliveryError,
     EmailSendResult,
-    get_resend_email_service,
+    get_email_service,
 )
 
 
@@ -83,28 +84,33 @@ def create_patient_and_visit(test_client, patient_email="jordan@example.com"):
     return patient_id, visit_id
 
 
-def test_email_settings_are_persisted_and_exposed(client):
+def test_email_settings_are_persisted_and_exposed(client, monkeypatch):
     test_client, _state = client
+    monkeypatch.setenv("SMTP_HOST", "smtp.example.test")
+    get_settings.cache_clear()
 
-    initial_response = test_client.get("/api/settings/email")
-    assert initial_response.status_code == 200
-    assert initial_response.json()["sender_name"] is None
-    assert initial_response.json()["sender_email"] is None
-    assert initial_response.json()["effective_sender_name"]
+    try:
+        initial_response = test_client.get("/api/settings/email")
+        assert initial_response.status_code == 200
+        assert initial_response.json()["sender_name"] is None
+        assert initial_response.json()["sender_email"] is None
+        assert initial_response.json()["effective_sender_name"]
 
-    update_sender_defaults(test_client)
+        update_sender_defaults(test_client)
 
-    settings_response = test_client.get("/api/settings/email")
-    assert settings_response.status_code == 200
-    assert settings_response.json()["sender_name"] == "Dr Ada Okafor"
-    assert settings_response.json()["sender_email"] == "care@clinic.example"
-    assert settings_response.json()["effective_sender_email"] == "care@clinic.example"
-    assert settings_response.json()["can_send_email"] is True
+        settings_response = test_client.get("/api/settings/email")
+        assert settings_response.status_code == 200
+        assert settings_response.json()["sender_name"] == "Dr Ada Okafor"
+        assert settings_response.json()["sender_email"] == "care@clinic.example"
+        assert settings_response.json()["effective_sender_email"] == "care@clinic.example"
+        assert settings_response.json()["can_send_email"] is True
 
-    current_user_response = test_client.get("/api/auth/me")
-    assert current_user_response.status_code == 200
-    assert current_user_response.json()["email_sender_name"] == "Dr Ada Okafor"
-    assert current_user_response.json()["email_sender_email"] == "care@clinic.example"
+        current_user_response = test_client.get("/api/auth/me")
+        assert current_user_response.status_code == 200
+        assert current_user_response.json()["email_sender_name"] == "Dr Ada Okafor"
+        assert current_user_response.json()["email_sender_email"] == "care@clinic.example"
+    finally:
+        get_settings.cache_clear()
 
 
 def test_send_visit_email_uses_sender_defaults_and_marks_sent(client):
@@ -114,23 +120,23 @@ def test_send_visit_email_uses_sender_defaults_and_marks_sent(client):
     _patient_id, visit_id = create_patient_and_visit(test_client)
 
     fake_service = FakeEmailService(
-        result=EmailSendResult(provider_message_id="re_123456789")
+        result=EmailSendResult(provider_message_id="<smtp-message-id@example.test>")
     )
-    app.dependency_overrides[get_resend_email_service] = lambda: fake_service
+    app.dependency_overrides[get_email_service] = lambda: fake_service
 
     try:
         send_response = test_client.post(f"/api/visits/{visit_id}/send-email")
     finally:
-        app.dependency_overrides.pop(get_resend_email_service, None)
+        app.dependency_overrides.pop(get_email_service, None)
 
     assert send_response.status_code == 200
     payload = send_response.json()
     assert payload["recipient_email"] == "jordan@example.com"
     assert payload["sender_name"] == "Dr Ada Okafor"
     assert payload["sender_email"] == "care@clinic.example"
-    assert payload["provider_message_id"] == "re_123456789"
+    assert payload["provider_message_id"] == "<smtp-message-id@example.test>"
     assert payload["visit"]["email_status"] == "sent"
-    assert payload["visit"]["email_provider_message_id"] == "re_123456789"
+    assert payload["visit"]["email_provider_message_id"] == "<smtp-message-id@example.test>"
     assert fake_service.calls[0].from_name == "Dr Ada Okafor"
     assert fake_service.calls[0].from_email == "care@clinic.example"
     assert fake_service.calls[0].to_email == "jordan@example.com"
@@ -139,7 +145,7 @@ def test_send_visit_email_uses_sender_defaults_and_marks_sent(client):
     visit_response = test_client.get(f"/api/visits/{visit_id}")
     assert visit_response.status_code == 200
     assert visit_response.json()["email_status"] == "sent"
-    assert visit_response.json()["email_provider_message_id"] == "re_123456789"
+    assert visit_response.json()["email_provider_message_id"] == "<smtp-message-id@example.test>"
     assert visit_response.json()["email_sent_at"] is not None
 
 
@@ -150,14 +156,14 @@ def test_updating_email_draft_resets_sent_state(client):
     _patient_id, visit_id = create_patient_and_visit(test_client)
 
     fake_service = FakeEmailService(
-        result=EmailSendResult(provider_message_id="re_123456789")
+        result=EmailSendResult(provider_message_id="<smtp-message-id@example.test>")
     )
-    app.dependency_overrides[get_resend_email_service] = lambda: fake_service
+    app.dependency_overrides[get_email_service] = lambda: fake_service
 
     try:
         send_response = test_client.post(f"/api/visits/{visit_id}/send-email")
     finally:
-        app.dependency_overrides.pop(get_resend_email_service, None)
+        app.dependency_overrides.pop(get_email_service, None)
 
     assert send_response.status_code == 200
 
@@ -180,17 +186,17 @@ def test_send_visit_email_marks_failed_on_provider_error(client):
     _patient_id, visit_id = create_patient_and_visit(test_client)
 
     fake_service = FakeEmailService(
-        error=EmailDeliveryError("Resend request failed", status_code=503)
+        error=EmailDeliveryError("SMTP request failed", status_code=503)
     )
-    app.dependency_overrides[get_resend_email_service] = lambda: fake_service
+    app.dependency_overrides[get_email_service] = lambda: fake_service
 
     try:
         send_response = test_client.post(f"/api/visits/{visit_id}/send-email")
     finally:
-        app.dependency_overrides.pop(get_resend_email_service, None)
+        app.dependency_overrides.pop(get_email_service, None)
 
     assert send_response.status_code == 503
-    assert send_response.json()["detail"] == "Resend request failed"
+    assert send_response.json()["detail"] == "SMTP request failed"
 
     visit_response = test_client.get(f"/api/visits/{visit_id}")
     assert visit_response.status_code == 200

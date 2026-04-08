@@ -17,22 +17,23 @@ def build_effective_sender(user: UserAccount) -> tuple[str | None, str | None]:
     settings = get_settings()
     sender_name = (
         user.email_sender_name
-        or settings.resend_from_name
+        or settings.smtp_from_name
         or user.display_name
         or user.first_name
     )
-    sender_email = user.email_sender_email or settings.resend_from_email
+    sender_email = user.email_sender_email or settings.smtp_from_email
     return sender_name, sender_email
 
 
 def get_email_settings(user: UserAccount) -> EmailSettingsResponse:
+    settings = get_settings()
     effective_sender_name, effective_sender_email = build_effective_sender(user)
     return EmailSettingsResponse(
         sender_name=user.email_sender_name,
         sender_email=user.email_sender_email,
         effective_sender_name=effective_sender_name,
         effective_sender_email=effective_sender_email,
-        can_send_email=effective_sender_email is not None,
+        can_send_email=bool(settings.smtp_host and effective_sender_email is not None),
     )
 
 
