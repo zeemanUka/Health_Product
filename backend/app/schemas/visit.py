@@ -25,10 +25,6 @@ class VisitUpdate(AppBaseModel):
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
     ] | None = None
     email_body: str | None = None
-    transform_status: TransformStatus | None = None
-    transformed_at: datetime | None = None
-    email_status: EmailStatus | None = None
-    email_sent_at: datetime | None = None
 
 
 class VisitResponse(AppBaseModel):
@@ -44,6 +40,7 @@ class VisitResponse(AppBaseModel):
     transform_status: TransformStatus
     transformed_at: datetime | None
     email_status: EmailStatus
+    email_provider_message_id: str | None
     email_sent_at: datetime | None
     created_at: datetime
     updated_at: datetime

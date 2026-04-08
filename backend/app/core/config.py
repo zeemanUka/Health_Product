@@ -20,12 +20,16 @@ class Settings(BaseSettings):
     openrouter_site_url: str | None = None
     openrouter_app_name: str | None = None
     resend_api_key: str | None = None
+    resend_api_url: str = "https://api.resend.com/emails"
+    resend_timeout_seconds: float = 30.0
     resend_from_email: str | None = None
+    resend_from_name: str | None = "CareScript"
 
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        extra="ignore",
     )
 
     @property

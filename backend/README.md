@@ -19,10 +19,12 @@ The current backend includes:
 - patient CRUD endpoints
 - visit CRUD endpoints
 - OpenRouter transform preview and persisted visit-transform endpoints
+- email sender settings endpoints
+- Resend-backed visit email delivery with send status tracking
 - filtered patient listing with search, date range, tags, sort, and pagination
 - distinct tag listing for the current user
 - ownership-scoped query behavior across patient and visit routes
-- backend tests for placeholder activation, scoping, patient filtering, and transform behavior
+- backend tests for placeholder activation, scoping, patient filtering, transform behavior, and email delivery
 - Docker packaging
 
 ## Environment Variables
@@ -44,7 +46,10 @@ Copy `.env.example` to `.env` and set values as needed.
 - `OPENROUTER_SITE_URL`
 - `OPENROUTER_APP_NAME`
 - `RESEND_API_KEY`
+- `RESEND_API_URL`
+- `RESEND_TIMEOUT_SECONDS`
 - `RESEND_FROM_EMAIL`
+- `RESEND_FROM_NAME`
 
 ## Run Locally
 
@@ -84,6 +89,17 @@ The current transform layer uses OpenRouter chat completions with a required too
 - `POST /api/transforms/preview` generates structured note output and a patient email draft from raw input
 - `POST /api/visits/{visit_id}/transform` runs the same transform flow and persists the result on the visit
 - failed upstream calls mark the visit transform state as `failed`
+
+## Email Delivery
+
+The current email layer keeps provider credentials on the backend and sends patient follow-up emails through Resend.
+
+- `GET /api/settings/email` returns the current sender defaults plus the effective sender that will be used
+- `PATCH /api/settings/email` stores clinician-level sender overrides without exposing provider keys
+- `POST /api/visits/{visit_id}/send-email` sends the current visit draft to the patient email on file
+- send attempts require an active placeholder subscription, a patient email, a saved email subject, and a saved email body
+- successful sends store the provider email ID and sent timestamp on the visit
+- failed sends mark the visit email state as `failed`
 
 ## Migrations
 

@@ -42,6 +42,9 @@ class Visit(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         default=EmailStatus.draft,
         nullable=False,
     )
+    email_provider_message_id: Mapped[str | None] = mapped_column(
+        String(255), nullable=True
+    )
     email_sent_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

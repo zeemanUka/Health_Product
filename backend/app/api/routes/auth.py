@@ -27,6 +27,8 @@ def read_current_user(
         first_name=current_user.first_name,
         last_name=current_user.last_name,
         display_name=current_user.display_name,
+        email_sender_name=current_user.email_sender_name,
+        email_sender_email=current_user.email_sender_email,
         subscription_status=subscription.status.value if subscription is not None else None,
         subscription_active=subscription.is_active if subscription is not None else False,
         subscription_plan_name=subscription.plan_name if subscription is not None else None,

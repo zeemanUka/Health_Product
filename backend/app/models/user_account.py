@@ -22,6 +22,8 @@ class UserAccount(TimestampMixin, Base):
     first_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     last_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     display_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    email_sender_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    email_sender_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     patients: Mapped[list[Patient]] = relationship(
         back_populates="user",

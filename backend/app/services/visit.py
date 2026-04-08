@@ -29,6 +29,7 @@ def serialize_visit(visit: Visit) -> VisitResponse:
         transform_status=visit.transform_status,
         transformed_at=visit.transformed_at,
         email_status=visit.email_status,
+        email_provider_message_id=visit.email_provider_message_id,
         email_sent_at=visit.email_sent_at,
         created_at=visit.created_at,
         updated_at=visit.updated_at,
@@ -122,9 +123,20 @@ def update_visit(
 ) -> Visit:
     data = payload.model_dump(exclude_unset=True)
     validate_visit_patch(data)
+    reset_email_delivery = False
+
+    if "email_subject" in data and visit.email_subject != data["email_subject"]:
+        reset_email_delivery = True
+    if "email_body" in data and visit.email_body != data["email_body"]:
+        reset_email_delivery = True
 
     for field_name, value in data.items():
         setattr(visit, field_name, value)
+
+    if reset_email_delivery:
+        visit.email_status = EmailStatus.draft
+        visit.email_provider_message_id = None
+        visit.email_sent_at = None
 
     db_session.add(visit)
     db_session.flush()
@@ -170,6 +182,32 @@ def apply_transform_result(
     visit.transform_status = result.transform_status
     visit.transformed_at = result.transformed_at
     visit.email_status = EmailStatus.draft
+    visit.email_provider_message_id = None
+    visit.email_sent_at = None
+    db_session.add(visit)
+    db_session.commit()
+    db_session.refresh(visit)
+    return visit
+
+
+def mark_visit_email_sent(
+    db_session: Session,
+    visit: Visit,
+    provider_message_id: str,
+    sent_at: datetime,
+) -> Visit:
+    visit.email_status = EmailStatus.sent
+    visit.email_provider_message_id = provider_message_id
+    visit.email_sent_at = sent_at
+    db_session.add(visit)
+    db_session.commit()
+    db_session.refresh(visit)
+    return visit
+
+
+def mark_visit_email_failed(db_session: Session, visit: Visit) -> Visit:
+    visit.email_status = EmailStatus.failed
+    visit.email_provider_message_id = None
     visit.email_sent_at = None
     db_session.add(visit)
     db_session.commit()
