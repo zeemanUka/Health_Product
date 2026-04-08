@@ -13,6 +13,7 @@ from app.services.transform import (
     TransformServiceError,
     get_note_transform_service,
 )
+from app.services.settings import require_transforms_enabled
 
 
 router = APIRouter(prefix="/transforms", tags=["transforms"])
@@ -24,9 +25,10 @@ TransformServiceDependency = Annotated[
 @router.post("/preview", response_model=TransformPreviewResponse)
 def preview_transform(
     payload: TransformPreviewRequest,
-    _current_user: SubscribedCurrentUser,
+    current_user: SubscribedCurrentUser,
     transform_service: TransformServiceDependency,
 ) -> TransformPreviewResponse:
+    require_transforms_enabled(current_user)
     transform_input = NoteTransformInput.model_validate(payload.model_dump())
 
     try:

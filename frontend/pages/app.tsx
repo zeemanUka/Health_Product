@@ -129,6 +129,19 @@ export default function AppPage() {
               : "Add sender defaults in settings before sending patient emails."}
           </span>
         </article>
+        <article className="panel stat-card">
+          <p className="eyebrow">Operations</p>
+          <strong>
+            {currentUser?.transforms_enabled === false || currentUser?.patient_email_enabled === false
+              ? "Review API toggles"
+              : "Routes enabled"}
+          </strong>
+          <span>
+            {currentUser?.transforms_enabled === false || currentUser?.patient_email_enabled === false
+              ? "One or more consultation actions are disabled in settings."
+              : "Transforms and patient delivery are available when the visit prerequisites are satisfied."}
+          </span>
+        </article>
       </section>
 
       <section className="content-grid">
@@ -179,8 +192,8 @@ export default function AppPage() {
           </div>
           <ul className="task-list">
             <li>Patients page fetches the backend directory with auth and filter state.</li>
-            <li>Consultation page can stage note capture against real patient records.</li>
-            <li>Profile and settings now read the backend account and delivery defaults.</li>
+            <li>Consultation page now respects subscription state and operational toggles.</li>
+            <li>Profile and settings now update clinician fields, delivery defaults, and API toggles.</li>
           </ul>
         </article>
       </section>

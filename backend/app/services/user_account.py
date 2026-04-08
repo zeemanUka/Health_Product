@@ -25,7 +25,6 @@ def sync_user_account(db_session: Session, auth_context: AuthContext) -> UserAcc
         "email": auth_context.email,
         "first_name": auth_context.first_name,
         "last_name": auth_context.last_name,
-        "display_name": auth_context.display_name,
     }
 
     for field_name, field_value in fields.items():
@@ -34,6 +33,10 @@ def sync_user_account(db_session: Session, auth_context: AuthContext) -> UserAcc
         if getattr(user_account, field_name) != field_value:
             setattr(user_account, field_name, field_value)
             updated = True
+
+    if user_account.display_name is None and auth_context.display_name is not None:
+        user_account.display_name = auth_context.display_name
+        updated = True
 
     if updated:
         db_session.add(user_account)

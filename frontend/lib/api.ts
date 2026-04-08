@@ -9,8 +9,12 @@ export type CurrentUser = {
   first_name: string | null;
   last_name: string | null;
   display_name: string | null;
+  clinician_title: string | null;
+  practice_name: string | null;
   email_sender_name: string | null;
   email_sender_email: string | null;
+  transforms_enabled: boolean;
+  patient_email_enabled: boolean;
   subscription_status: string | null;
   subscription_active: boolean;
   subscription_plan_name: string | null;
@@ -31,6 +35,28 @@ export type EmailSettings = {
   effective_sender_name: string | null;
   effective_sender_email: string | null;
   can_send_email: boolean;
+};
+
+export type ProfileSettings = {
+  display_name: string | null;
+  clinician_title: string | null;
+  practice_name: string | null;
+};
+
+export type ProfileSettingsUpdatePayload = {
+  display_name?: string | null;
+  clinician_title?: string | null;
+  practice_name?: string | null;
+};
+
+export type OperationalSettings = {
+  transforms_enabled: boolean;
+  patient_email_enabled: boolean;
+};
+
+export type OperationalSettingsUpdatePayload = {
+  transforms_enabled?: boolean;
+  patient_email_enabled?: boolean;
 };
 
 export type Patient = {
@@ -119,8 +145,8 @@ export type PlaceholderSubscriptionActivatePayload = {
 };
 
 export type EmailSettingsUpdatePayload = {
-  sender_name?: string;
-  sender_email?: string;
+  sender_name?: string | null;
+  sender_email?: string | null;
 };
 
 export type PatientListParams = {
@@ -237,6 +263,38 @@ export async function cancelSubscription(getToken: TokenGetter) {
 
 export async function fetchEmailSettings(getToken: TokenGetter) {
   return authedRequest<EmailSettings>(getToken, "/api/settings/email");
+}
+
+
+export async function fetchProfileSettings(getToken: TokenGetter) {
+  return authedRequest<ProfileSettings>(getToken, "/api/settings/profile");
+}
+
+
+export async function updateProfileSettings(
+  getToken: TokenGetter,
+  payload: ProfileSettingsUpdatePayload,
+) {
+  return authedRequest<ProfileSettings>(getToken, "/api/settings/profile", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+
+export async function fetchOperationalSettings(getToken: TokenGetter) {
+  return authedRequest<OperationalSettings>(getToken, "/api/settings/operations");
+}
+
+
+export async function updateOperationalSettings(
+  getToken: TokenGetter,
+  payload: OperationalSettingsUpdatePayload,
+) {
+  return authedRequest<OperationalSettings>(getToken, "/api/settings/operations", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
 }
 
 

@@ -177,3 +177,30 @@ def test_transform_failure_marks_visit_as_failed(client):
     assert visit_detail.json()["transform_status"] == "failed"
     assert visit_detail.json()["structured_data"] is None
     assert visit_detail.json()["email_body"] is None
+
+
+def test_transform_routes_respect_operational_toggle(client):
+    test_client, _state = client
+    activate_subscription(test_client)
+
+    disable_response = test_client.patch(
+        "/api/settings/operations",
+        json={"transforms_enabled": False},
+    )
+    assert disable_response.status_code == 200
+
+    preview_response = test_client.post(
+        "/api/transforms/preview",
+        json={
+            "patient_name": "Jordan Stone",
+            "patient_email": "jordan@example.com",
+            "date_of_visit": "2026-04-08",
+            "raw_notes": "Reviewed blood pressure readings and medication adherence.",
+        },
+    )
+
+    assert preview_response.status_code == 403
+    assert (
+        preview_response.json()["detail"]
+        == "Consultation transforms are disabled in settings"
+    )

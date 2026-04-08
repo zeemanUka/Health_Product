@@ -5,13 +5,16 @@ import { AppShell } from "../components/AppShell";
 import {
   type CurrentUser,
   type EmailSettings,
+  type OperationalSettings,
   type SubscriptionResponse,
   activateSubscription,
   cancelSubscription,
   fetchCurrentUser,
   fetchEmailSettings,
+  fetchOperationalSettings,
   fetchSubscription,
   updateEmailSettings,
+  updateOperationalSettings,
 } from "../lib/api";
 import { withProtectedPage } from "../lib/auth";
 import {
@@ -28,15 +31,20 @@ export default function SettingsPage() {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [subscription, setSubscription] = useState<SubscriptionResponse | null>(null);
   const [emailSettings, setEmailSettings] = useState<EmailSettings | null>(null);
+  const [operationalSettings, setOperationalSettings] = useState<OperationalSettings | null>(null);
   const [billingForm, setBillingForm] = useState<BillingFormState>(getDefaultBillingForm());
   const [billingErrors, setBillingErrors] = useState<Record<string, string>>({});
   const [billingNotice, setBillingNotice] = useState<string | null>(null);
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [senderNotice, setSenderNotice] = useState<string | null>(null);
+  const [transformsEnabled, setTransformsEnabled] = useState(true);
+  const [patientEmailEnabled, setPatientEmailEnabled] = useState(true);
+  const [operationsNotice, setOperationsNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [submittingBilling, setSubmittingBilling] = useState(false);
   const [submittingSender, setSubmittingSender] = useState(false);
+  const [submittingOperations, setSubmittingOperations] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -51,11 +59,13 @@ export default function SettingsPage() {
       setError(null);
 
       try {
-        const [user, subscriptionResponse, emailSettingsResponse] = await Promise.all([
-          fetchCurrentUser(getToken),
-          fetchSubscription(getToken),
-          fetchEmailSettings(getToken),
-        ]);
+        const [user, subscriptionResponse, emailSettingsResponse, operationalResponse] =
+          await Promise.all([
+            fetchCurrentUser(getToken),
+            fetchSubscription(getToken),
+            fetchEmailSettings(getToken),
+            fetchOperationalSettings(getToken),
+          ]);
 
         if (cancelled) {
           return;
@@ -64,8 +74,11 @@ export default function SettingsPage() {
         setCurrentUser(user);
         setSubscription(subscriptionResponse);
         setEmailSettings(emailSettingsResponse);
+        setOperationalSettings(operationalResponse);
         setSenderName(emailSettingsResponse.sender_name || "");
         setSenderEmail(emailSettingsResponse.sender_email || "");
+        setTransformsEnabled(operationalResponse.transforms_enabled);
+        setPatientEmailEnabled(operationalResponse.patient_email_enabled);
       } catch (loadError) {
         if (!cancelled) {
           setError(loadError instanceof Error ? loadError.message : "Unable to load settings.");
@@ -115,6 +128,7 @@ export default function SettingsPage() {
     setSubmittingBilling(true);
     setBillingErrors({});
     setError(null);
+    setBillingNotice(null);
 
     try {
       const response = await activateSubscription(getToken, {
@@ -156,6 +170,7 @@ export default function SettingsPage() {
   async function handleCancel() {
     setSubmittingBilling(true);
     setError(null);
+    setBillingNotice(null);
 
     try {
       const response = await cancelSubscription(getToken);
@@ -191,8 +206,8 @@ export default function SettingsPage() {
 
     try {
       const response = await updateEmailSettings(getToken, {
-        sender_name: senderName.trim() || undefined,
-        sender_email: senderEmail.trim() || undefined,
+        sender_name: senderName.trim() ? senderName.trim() : null,
+        sender_email: senderEmail.trim() ? senderEmail.trim() : null,
       });
 
       setEmailSettings(response);
@@ -219,16 +234,53 @@ export default function SettingsPage() {
     }
   }
 
+  async function handleOperationsSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmittingOperations(true);
+    setError(null);
+    setOperationsNotice(null);
+
+    try {
+      const response = await updateOperationalSettings(getToken, {
+        transforms_enabled: transformsEnabled,
+        patient_email_enabled: patientEmailEnabled,
+      });
+
+      setOperationalSettings(response);
+      setCurrentUser((current) =>
+        current
+          ? {
+              ...current,
+              transforms_enabled: response.transforms_enabled,
+              patient_email_enabled: response.patient_email_enabled,
+            }
+          : current,
+      );
+      setOperationsNotice("Operational toggles saved.");
+    } catch (operationsError) {
+      setError(
+        operationsError instanceof Error
+          ? operationsError.message
+          : "Unable to update operational settings.",
+      );
+    } finally {
+      setSubmittingOperations(false);
+    }
+  }
+
   const isActive = subscription?.is_active ?? false;
+  const operationalReady =
+    (operationalSettings?.transforms_enabled ?? transformsEnabled) &&
+    (operationalSettings?.patient_email_enabled ?? patientEmailEnabled);
 
   return (
     <AppShell
       currentUser={currentUser}
-      description="Settings now read and update backend subscription state plus email sender defaults through the Clerk-authenticated API client."
+      description="Control placeholder access, sender identity, and the operational toggles that decide whether transforms and patient delivery routes should run."
       eyebrow="Settings"
-      title="Manage access and sender defaults."
+      title="Manage access, delivery, and operational controls."
     >
-      <section className="settings-grid">
+      <section className="settings-grid settings-grid-expanded">
         <div className="status-stack">
           <article className={`panel status-card ${isActive ? "active" : ""}`}>
             <div className="status-row">
@@ -242,8 +294,8 @@ export default function SettingsPage() {
               {loading
                 ? "Loading subscription state."
                 : isActive
-                  ? "The backend now treats this clinician as subscribed for patient and consultation routes."
-                  : "Complete the placeholder card flow to unlock the backend routes that require active access."}
+                  ? "Patient, visit, transform, and delivery routes can now run as long as the operational toggles stay enabled."
+                  : "The authenticated workspace is available, but subscribed-only backend routes remain blocked until placeholder access is active."}
             </p>
             <dl className="status-detail-list">
               <div>
@@ -271,13 +323,33 @@ export default function SettingsPage() {
             ) : null}
           </article>
 
+          <article className={`panel note-card ${operationalReady ? "note-card-ready" : ""}`}>
+            <p className="eyebrow">Operational guardrails</p>
+            <h2>{operationalReady ? "Transforms and delivery are enabled." : "One or more routes are disabled."}</h2>
+            <p>
+              {operationalReady
+                ? "The consultation workflow can transform notes and send patient email if the visit and sender prerequisites are satisfied."
+                : "The backend now respects the toggles below, so disabled routes fail fast with a settings-specific message."}
+            </p>
+            <div className="status-detail-list compact-detail-list">
+              <div>
+                <dt>Transforms</dt>
+                <dd>{transformsEnabled ? "Enabled" : "Disabled"}</dd>
+              </div>
+              <div>
+                <dt>Patient email</dt>
+                <dd>{patientEmailEnabled ? "Enabled" : "Disabled"}</dd>
+              </div>
+            </div>
+          </article>
+
           <article className="panel note-card">
             <p className="eyebrow">Effective sender</p>
             <h2>{emailSettings?.effective_sender_email || "Sender email still needed"}</h2>
             <p>
               {emailSettings?.can_send_email
                 ? `Patient email delivery will currently send as ${emailSettings.effective_sender_name || "CareScript"}.`
-                : "Add a sender email before the email delivery workflow can send patient follow-ups."}
+                : "Add a sender email before the delivery workflow can send patient follow-ups."}
             </p>
           </article>
         </div>
@@ -285,10 +357,10 @@ export default function SettingsPage() {
         <article className="panel billing-form-card">
           <div className="form-heading">
             <p className="eyebrow">Placeholder checkout</p>
-            <h2>Activate access with the backend placeholder flow.</h2>
+            <h2>Control the subscribed route gate.</h2>
             <p>
-              The browser validates the form, the backend flips the subscription
-              state, and raw card details are not persisted.
+              The browser validates card-shaped input, the backend flips the placeholder
+              subscription state, and raw card details are not persisted.
             </p>
           </div>
 
@@ -391,7 +463,7 @@ export default function SettingsPage() {
               <article className="list-card">
                 <div className="list-card-main">
                   <strong>Placeholder access is already active.</strong>
-                  <p>You can now use the protected patient and consultation routes.</p>
+                  <p>You can now use the protected patient and consultation routes until you turn it off.</p>
                 </div>
               </article>
             </div>
@@ -400,7 +472,7 @@ export default function SettingsPage() {
           <form className="billing-form sender-form" onSubmit={handleSenderSubmit}>
             <div className="form-heading compact">
               <p className="eyebrow">Sender defaults</p>
-              <h2>Set the default sender used for patient email delivery.</h2>
+              <h2>Set the sender used for patient email delivery.</h2>
             </div>
 
             <label className="field">
@@ -430,8 +502,50 @@ export default function SettingsPage() {
             </div>
           </form>
 
+          <form className="billing-form sender-form" onSubmit={handleOperationsSubmit}>
+            <div className="form-heading compact">
+              <p className="eyebrow">API toggles</p>
+              <h2>Control which backend routes should stay available.</h2>
+              <p>
+                These toggles are enforced by the backend. Turning them off blocks
+                the associated transform or delivery actions across the app.
+              </p>
+            </div>
+
+            <label className="toggle-card">
+              <div>
+                <strong>Allow consultation transforms</strong>
+                <p>Keep the OpenRouter-backed transform routes available in the consultation workflow.</p>
+              </div>
+              <input
+                checked={transformsEnabled}
+                onChange={(event) => setTransformsEnabled(event.target.checked)}
+                type="checkbox"
+              />
+            </label>
+
+            <label className="toggle-card">
+              <div>
+                <strong>Allow patient email delivery</strong>
+                <p>Keep the Resend-backed email send route available after draft review.</p>
+              </div>
+              <input
+                checked={patientEmailEnabled}
+                onChange={(event) => setPatientEmailEnabled(event.target.checked)}
+                type="checkbox"
+              />
+            </label>
+
+            <div className="form-actions">
+              <button className="secondary-button" disabled={submittingOperations} type="submit">
+                {submittingOperations ? "Saving API toggles" : "Save API toggles"}
+              </button>
+            </div>
+          </form>
+
           {billingNotice ? <p className="form-message">{billingNotice}</p> : null}
           {senderNotice ? <p className="form-message success">{senderNotice}</p> : null}
+          {operationsNotice ? <p className="form-message success">{operationsNotice}</p> : null}
           {error ? <p className="form-error">{error}</p> : null}
         </article>
       </section>

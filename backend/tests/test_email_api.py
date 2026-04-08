@@ -209,3 +209,24 @@ def test_send_visit_email_requires_patient_email(client):
 
     assert send_response.status_code == 409
     assert send_response.json()["detail"] == "Patient email is required before sending"
+
+
+def test_send_visit_email_respects_operational_toggle(client):
+    test_client, _state = client
+    activate_subscription(test_client)
+    update_sender_defaults(test_client)
+    _patient_id, visit_id = create_patient_and_visit(test_client)
+
+    disable_response = test_client.patch(
+        "/api/settings/operations",
+        json={"patient_email_enabled": False},
+    )
+    assert disable_response.status_code == 200
+
+    send_response = test_client.post(f"/api/visits/{visit_id}/send-email")
+
+    assert send_response.status_code == 403
+    assert (
+        send_response.json()["detail"]
+        == "Patient email delivery is disabled in settings"
+    )

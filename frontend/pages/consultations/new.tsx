@@ -270,13 +270,20 @@ export default function NewConsultationPage() {
     patients.find((patient) => patient.id === selectedPatientId) || null;
   const structuredData = extractStructuredData(activeVisit);
   const nextStepItems = parseNextSteps(activeVisit?.next_steps || null);
+  const transformsEnabled = currentUser?.transforms_enabled ?? true;
+  const patientEmailEnabled = currentUser?.patient_email_enabled ?? true;
   const visitIsDirty =
     dateOfVisit !== (activeVisit?.date_of_visit || getToday()) ||
     rawNotes !== (activeVisit?.raw_notes || "") ||
     emailSubject !== (activeVisit?.email_subject || "") ||
     emailBody !== (activeVisit?.email_body || "");
-  const canTransform = !transforming && !sending && rawNotes.trim().length > 0;
+  const canTransform =
+    transformsEnabled &&
+    !transforming &&
+    !sending &&
+    rawNotes.trim().length > 0;
   const canSendEmail =
+    patientEmailEnabled &&
     !sending &&
     !transforming &&
     Boolean(activeVisit) &&
@@ -394,6 +401,12 @@ export default function NewConsultationPage() {
 
   async function handleTransform() {
     setNotice(null);
+
+    if (!transformsEnabled) {
+      setError("Consultation transforms are disabled in settings.");
+      return;
+    }
+
     const savedVisit = await persistVisit({ quiet: true });
 
     if (!savedVisit) {
@@ -420,6 +433,11 @@ export default function NewConsultationPage() {
 
   async function handleSendEmail() {
     setNotice(null);
+
+    if (!patientEmailEnabled) {
+      setError("Patient email delivery is disabled in settings.");
+      return;
+    }
 
     if (!selectedPatient?.email) {
       setError("Patient email is required before sending.");
@@ -570,6 +588,26 @@ export default function NewConsultationPage() {
         </section>
       ) : (
         <>
+          {!transformsEnabled || !patientEmailEnabled ? (
+            <section className="panel callout-strip">
+              <div>
+                <p className="eyebrow">Operational guardrail</p>
+                <h2>Some consultation actions are disabled in settings.</h2>
+                <p>
+                  {[
+                    !transformsEnabled ? "Transforms are off." : null,
+                    !patientEmailEnabled ? "Patient email delivery is off." : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                </p>
+              </div>
+              <Link className="secondary-button" href="/settings">
+                Review settings
+              </Link>
+            </section>
+          ) : null}
+
           <section className="content-grid consultation-grid">
             <article className="panel feature-panel consultation-editor">
               <div className="section-heading">
@@ -689,6 +727,9 @@ export default function NewConsultationPage() {
                           ? "Refresh transform"
                           : "Save and transform"}
                     </button>
+                    {!transformsEnabled ? (
+                      <span className="state-chip">Transforms disabled</span>
+                    ) : null}
                     {visitIsDirty ? (
                       <span className="state-chip">Unsaved changes</span>
                     ) : null}
@@ -706,6 +747,8 @@ export default function NewConsultationPage() {
                   <li>Last visit: {formatDateTimeLabel(selectedPatient?.last_visit_at || null)}</li>
                   <li>Tags: {selectedPatient?.tag_names.join(", ") || "No tags yet"}</li>
                   <li>Sender: {emailSettings?.effective_sender_email || "Sender email still needed"}</li>
+                  <li>Transforms: {transformsEnabled ? "Enabled" : "Disabled in settings"}</li>
+                  <li>Email delivery: {patientEmailEnabled ? "Enabled" : "Disabled in settings"}</li>
                 </ul>
               </article>
 

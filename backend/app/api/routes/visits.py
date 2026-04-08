@@ -15,6 +15,10 @@ from app.services.email import (
     get_resend_email_service,
 )
 from app.services.settings import build_effective_sender
+from app.services.settings import (
+    require_patient_email_enabled,
+    require_transforms_enabled,
+)
 from app.services.transform import (
     NoteTransformService,
     TransformServiceError,
@@ -83,6 +87,7 @@ def transform_visit_record(
     transform_service: TransformServiceDependency,
 ) -> VisitResponse:
     visit = get_visit_or_404(db_session, current_user.clerk_user_id, visit_id)
+    require_transforms_enabled(current_user)
     mark_visit_transform_pending(db_session, visit)
 
     transform_input = NoteTransformInput(
@@ -110,6 +115,7 @@ def send_visit_email(
     email_service: EmailServiceDependency,
 ) -> VisitEmailDeliveryResponse:
     visit = get_visit_or_404(db_session, current_user.clerk_user_id, visit_id)
+    require_patient_email_enabled(current_user)
 
     if not visit.patient.email:
         raise HTTPException(

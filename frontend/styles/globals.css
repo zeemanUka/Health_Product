@@ -385,6 +385,11 @@ textarea {
   background: var(--surface-quiet);
 }
 
+.app-sidebar-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
 .app-sidebar-card.active {
   background: var(--support-soft);
 }
@@ -405,7 +410,7 @@ textarea {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 24px;
 }
 
@@ -509,6 +514,11 @@ textarea {
   margin: 24px 0;
 }
 
+.compact-detail-list,
+.profile-detail-list {
+  margin-bottom: 0;
+}
+
 .status-detail-list dt {
   margin-bottom: 6px;
   color: var(--muted);
@@ -523,6 +533,16 @@ textarea {
 .settings-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
+}
+
+.settings-grid-expanded,
+.profile-grid {
+  align-items: start;
+}
+
+.status-stack {
+  display: grid;
   gap: 24px;
 }
 
@@ -617,6 +637,66 @@ textarea {
 
 .form-message.success {
   background: var(--support-soft);
+}
+
+.profile-preview-card,
+.toggle-card,
+.callout-strip {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.profile-preview-card {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+}
+
+.profile-preview-card p,
+.toggle-card p,
+.callout-strip p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.profile-field-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.toggle-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+}
+
+.toggle-card input {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+}
+
+.note-card-ready {
+  background: var(--support-soft);
+}
+
+.callout-strip {
+  max-width: 1180px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px;
+}
+
+.callout-strip h2 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
 }
 
 .dictation-bar,
@@ -828,7 +908,9 @@ textarea {
   .topbar,
   .section-heading,
   .status-row,
-  .dictation-bar {
+  .dictation-bar,
+  .toggle-card,
+  .callout-strip {
     flex-direction: column;
     align-items: flex-start;
   }

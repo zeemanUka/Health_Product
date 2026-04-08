@@ -36,12 +36,22 @@ export function AppShell({
     [currentUser?.first_name, currentUser?.last_name].filter(Boolean).join(" ") ||
     currentUser?.email ||
     "Clinician";
-  const subscriptionLabel = currentUser?.subscription_active
-    ? currentUser?.subscription_plan_name || "Placeholder access active"
-    : "Activation required";
+  const profileLabel = [currentUser?.clinician_title, currentUser?.practice_name]
+    .filter(Boolean)
+    .join(" · ");
+  const subscriptionLabel = currentUser
+    ? currentUser.subscription_active
+      ? currentUser.subscription_plan_name || "Placeholder access active"
+      : "Activation required"
+    : "Loading access state";
   const subscriptionTone = currentUser?.subscription_active ? "active" : "inactive";
   const senderLabel =
     currentUser?.email_sender_email || currentUser?.email || "Sender not configured";
+  const operationsLabel = !currentUser
+    ? "Loading operational state"
+    : currentUser.transforms_enabled === false || currentUser.patient_email_enabled === false
+      ? "Some actions disabled in settings"
+      : "Transforms and delivery enabled";
 
   return (
     <div className="site-frame site-frame-app">
@@ -53,7 +63,7 @@ export function AppShell({
           <div className="app-identity">
             <p className="eyebrow">Clinician</p>
             <strong>{displayName}</strong>
-            <span>{currentUser?.email || "Authenticated session ready"}</span>
+            <span>{profileLabel || currentUser?.email || "Authenticated session ready"}</span>
           </div>
           <nav className="app-nav" aria-label="Application">
             {navItems.map((item) => {
@@ -85,6 +95,7 @@ export function AppShell({
             </div>
             <strong>{subscriptionLabel}</strong>
             <p>{senderLabel}</p>
+            <p>{operationsLabel}</p>
           </div>
           <div className="user-button-bar">
             <UserButton afterSignOutUrl="/" />
