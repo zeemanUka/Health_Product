@@ -18,10 +18,11 @@ The current backend includes:
 - subscribed-only gating for patient, visit, and tag routes
 - patient CRUD endpoints
 - visit CRUD endpoints
+- OpenRouter transform preview and persisted visit-transform endpoints
 - filtered patient listing with search, date range, tags, sort, and pagination
 - distinct tag listing for the current user
 - ownership-scoped query behavior across patient and visit routes
-- backend tests for placeholder activation, scoping, and patient filtering behavior
+- backend tests for placeholder activation, scoping, patient filtering, and transform behavior
 - Docker packaging
 
 ## Environment Variables
@@ -38,6 +39,10 @@ Copy `.env.example` to `.env` and set values as needed.
 - `CLERK_AUDIENCE`
 - `OPENROUTER_API_KEY`
 - `OPENROUTER_MODEL`
+- `OPENROUTER_API_URL`
+- `OPENROUTER_TIMEOUT_SECONDS`
+- `OPENROUTER_SITE_URL`
+- `OPENROUTER_APP_NAME`
 - `RESEND_API_KEY`
 - `RESEND_FROM_EMAIL`
 
@@ -71,6 +76,14 @@ The current subscription flow is intentionally not connected to Stripe, Clerk Bi
 - raw card data is not persisted
 - only subscription state needed for access gating is stored
 - patient, visit, and tag routes require an active placeholder subscription
+
+## Transform Flow
+
+The current transform layer uses OpenRouter chat completions with a required tool-calling loop.
+
+- `POST /api/transforms/preview` generates structured note output and a patient email draft from raw input
+- `POST /api/visits/{visit_id}/transform` runs the same transform flow and persists the result on the visit
+- failed upstream calls mark the visit transform state as `failed`
 
 ## Migrations
 

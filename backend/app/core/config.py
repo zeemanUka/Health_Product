@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     clerk_audience: str | None = None
     openrouter_api_key: str | None = None
     openrouter_model: str | None = None
+    openrouter_api_url: str = "https://openrouter.ai/api/v1/chat/completions"
+    openrouter_timeout_seconds: float = 45.0
+    openrouter_site_url: str | None = None
+    openrouter_app_name: str | None = None
     resend_api_key: str | None = None
     resend_from_email: str | None = None
 

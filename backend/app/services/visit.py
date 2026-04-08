@@ -4,8 +4,10 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.models.enums import EmailStatus, TransformStatus
 from app.models.patient import Patient
 from app.models.visit import Visit
+from app.schemas.transform import TransformPreviewResponse
 from app.schemas.visit import VisitCreate, VisitResponse, VisitUpdate
 
 
@@ -137,3 +139,39 @@ def delete_visit(db_session: Session, visit: Visit) -> None:
     db_session.flush()
     recalculate_patient_last_visit(db_session, patient_id)
     db_session.commit()
+
+
+def mark_visit_transform_pending(db_session: Session, visit: Visit) -> Visit:
+    visit.transform_status = TransformStatus.pending
+    db_session.add(visit)
+    db_session.commit()
+    db_session.refresh(visit)
+    return visit
+
+
+def mark_visit_transform_failed(db_session: Session, visit: Visit) -> Visit:
+    visit.transform_status = TransformStatus.failed
+    db_session.add(visit)
+    db_session.commit()
+    db_session.refresh(visit)
+    return visit
+
+
+def apply_transform_result(
+    db_session: Session,
+    visit: Visit,
+    result: TransformPreviewResponse,
+) -> Visit:
+    visit.structured_data = result.structured_data
+    visit.patient_summary = result.patient_summary
+    visit.next_steps = result.next_steps
+    visit.email_subject = result.email_subject
+    visit.email_body = result.email_body
+    visit.transform_status = result.transform_status
+    visit.transformed_at = result.transformed_at
+    visit.email_status = EmailStatus.draft
+    visit.email_sent_at = None
+    db_session.add(visit)
+    db_session.commit()
+    db_session.refresh(visit)
+    return visit
