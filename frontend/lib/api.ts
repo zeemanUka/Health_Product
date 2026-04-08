@@ -50,6 +50,18 @@ export type PatientListResponse = {
   page_size: number;
 };
 
+export type PatientCreatePayload = {
+  name: string;
+  email?: string | null;
+  tag_names: string[];
+};
+
+export type PatientUpdatePayload = {
+  name?: string;
+  email?: string | null;
+  tag_names?: string[];
+};
+
 export type TagListResponse = {
   items: string[];
 };
@@ -114,6 +126,9 @@ export type EmailSettingsUpdatePayload = {
 export type PatientListParams = {
   q?: string;
   tag?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sort?: "last_visit_desc" | "last_visit_asc" | "name_asc" | "name_desc";
   page?: number;
   pageSize?: number;
 };
@@ -248,6 +263,15 @@ export async function fetchPatients(
   if (params?.tag) {
     search.append("tag", params.tag);
   }
+  if (params?.dateFrom) {
+    search.set("from", params.dateFrom);
+  }
+  if (params?.dateTo) {
+    search.set("to", params.dateTo);
+  }
+  if (params?.sort) {
+    search.set("sort", params.sort);
+  }
   if (params?.page) {
     search.set("page", String(params.page));
   }
@@ -256,6 +280,29 @@ export async function fetchPatients(
   }
 
   return authedRequest<PatientListResponse>(getToken, "/api/patients", undefined, search);
+}
+
+
+export async function createPatient(
+  getToken: TokenGetter,
+  payload: PatientCreatePayload,
+) {
+  return authedRequest<Patient>(getToken, "/api/patients", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+
+export async function updatePatient(
+  getToken: TokenGetter,
+  patientId: string,
+  payload: PatientUpdatePayload,
+) {
+  return authedRequest<Patient>(getToken, `/api/patients/${patientId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
 }
 
 

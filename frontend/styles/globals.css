@@ -420,6 +420,23 @@ textarea {
   gap: 16px;
 }
 
+.patient-filter-panel {
+  grid-template-columns:
+    minmax(0, 1.4fr)
+    minmax(140px, 0.55fr)
+    minmax(140px, 0.55fr)
+    minmax(140px, 0.55fr)
+    minmax(180px, 0.7fr);
+  align-items: end;
+}
+
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 .section-heading,
 .status-row,
 .list-card,
@@ -507,6 +524,11 @@ textarea {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 24px;
+}
+
+.patient-management-grid {
+  grid-template-columns: minmax(320px, 0.92fr) minmax(0, 1.08fr);
+  align-items: start;
 }
 
 .billing-form,
@@ -675,6 +697,79 @@ textarea {
   padding: 16px 18px;
 }
 
+.patient-list-panel .stack-list {
+  max-height: 680px;
+  padding-right: 4px;
+  overflow-y: auto;
+}
+
+.patient-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.58);
+  color: var(--ink);
+  text-align: left;
+}
+
+.patient-row:hover {
+  border-color: #d6a591;
+  background: #f4e6da;
+}
+
+.patient-row.active {
+  border-color: #d6a591;
+  background: #ecd2c7;
+}
+
+.patient-row .list-card-meta {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.patient-editor-panel {
+  position: sticky;
+  top: 20px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag-chip,
+.chip-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.tag-chip {
+  background: var(--support-soft);
+  color: var(--support);
+}
+
+.chip-button {
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.chip-button:hover {
+  border-color: #d6a591;
+  background: #f4e6da;
+}
+
 .plain-list {
   display: grid;
   gap: 8px;
@@ -743,6 +838,14 @@ textarea {
     width: 100%;
     justify-content: flex-start;
   }
+
+  .filter-actions {
+    justify-content: flex-start;
+  }
+
+  .patient-editor-panel {
+    position: static;
+  }
 }
 
 @media (max-width: 640px) {
@@ -771,5 +874,12 @@ textarea {
 
   .field-row {
     grid-template-columns: 1fr;
+  }
+
+  .patient-row,
+  .patient-row .list-card-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
   }
 }
