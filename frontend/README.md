@@ -12,7 +12,7 @@ The current frontend includes:
 - a custom sign-in page
 - a protected application overview route
 - a protected patient directory scaffold
-- a protected consultation draft page
+- a protected consultation workflow with visit creation, editing, dictation, transform, email preview, and send actions
 - a protected profile page
 - a settings route wired to backend placeholder billing and sender defaults endpoints
 - shared styling foundations

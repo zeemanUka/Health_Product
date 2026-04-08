@@ -82,6 +82,21 @@ export type VisitCreatePayload = {
   raw_notes: string;
 };
 
+export type VisitUpdatePayload = {
+  date_of_visit?: string;
+  raw_notes?: string;
+  email_subject?: string | null;
+  email_body?: string | null;
+};
+
+export type VisitEmailDeliveryResponse = {
+  visit: Visit;
+  recipient_email: string;
+  sender_name: string | null;
+  sender_email: string;
+  provider_message_id: string;
+};
+
 export type PlaceholderSubscriptionActivatePayload = {
   cardholder_name: string;
   card_number: string;
@@ -268,6 +283,41 @@ export async function createPatientVisit(
     {
       method: "POST",
       body: JSON.stringify(payload),
+    },
+  );
+}
+
+
+export async function fetchVisit(getToken: TokenGetter, visitId: string) {
+  return authedRequest<Visit>(getToken, `/api/visits/${visitId}`);
+}
+
+
+export async function updateVisit(
+  getToken: TokenGetter,
+  visitId: string,
+  payload: VisitUpdatePayload,
+) {
+  return authedRequest<Visit>(getToken, `/api/visits/${visitId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+
+export async function transformVisit(getToken: TokenGetter, visitId: string) {
+  return authedRequest<Visit>(getToken, `/api/visits/${visitId}/transform`, {
+    method: "POST",
+  });
+}
+
+
+export async function sendVisitEmail(getToken: TokenGetter, visitId: string) {
+  return authedRequest<VisitEmailDeliveryResponse>(
+    getToken,
+    `/api/visits/${visitId}/send-email`,
+    {
+      method: "POST",
     },
   );
 }

@@ -7,7 +7,7 @@ This repository is organized as a monorepo with two application surfaces:
 
 ## Current Status
 
-The repository now includes the monorepo scaffold, the protected backend API surface, placeholder subscription gating, OpenRouter-powered note transformation, server-side email delivery plumbing, and a Clerk-authenticated frontend foundation:
+The repository now includes the monorepo scaffold, the protected backend API surface, placeholder subscription gating, OpenRouter-powered note transformation, server-side email delivery plumbing, and a Clerk-authenticated frontend workflow foundation:
 
 - FastAPI app wiring with CORS and environment-based settings
 - SQLAlchemy model definitions for users, patients, tags, visits, and subscriptions
@@ -18,7 +18,7 @@ The repository now includes the monorepo scaffold, the protected backend API sur
 - OpenRouter transform preview and persisted visit-transform endpoints
 - Resend-backed visit email send endpoints with sender defaults settings
 - Backend tests covering scoping, filtering, transform persistence, email delivery, and gated access
-- Next.js Pages Router frontend with Clerk route protection, signed-in app shell, and backend-connected dashboard, patients, consultation, profile, and settings pages
+- Next.js Pages Router frontend with Clerk route protection, signed-in app shell, and backend-connected dashboard, patients, consultation workflow, profile, and settings pages
 
 ## Repository Layout
 
@@ -84,6 +84,5 @@ The frontend expects the backend at `http://localhost:8000` by default.
 
 The next phases should add the remaining product layers:
 
-- deeper consultation workflow UI for transforms, previews, and send actions
 - fuller patient management flows on top of the protected directory foundation
 - deployment and operations documentation for the now-authenticated frontend

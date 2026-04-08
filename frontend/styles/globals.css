@@ -190,7 +190,8 @@ textarea {
 }
 
 .hero-actions,
-.form-actions {
+.form-actions,
+.action-cluster {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -563,6 +564,10 @@ textarea {
   color: var(--accent-strong);
 }
 
+.action-cluster {
+  align-items: center;
+}
+
 .field-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -590,6 +595,92 @@ textarea {
 
 .form-message.success {
   background: var(--support-soft);
+}
+
+.dictation-bar,
+.visit-picker,
+.structured-card {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.dictation-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+}
+
+.dictation-bar p,
+.structured-card p,
+.visit-picker span {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.state-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--warning-soft);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.consultation-editor,
+.consultation-sidebar .feature-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.visit-picker {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 16px 18px;
+  text-align: left;
+}
+
+.visit-picker.active {
+  border-color: #9bbdb6;
+  background: var(--support-soft);
+}
+
+.consultation-results-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.structured-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.structured-grid,
+.consultation-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.structured-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.plain-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
 }
 
 .empty-panel {
@@ -631,6 +722,9 @@ textarea {
   .content-grid,
   .settings-grid,
   .consultation-grid,
+  .consultation-results-grid,
+  .structured-grid,
+  .consultation-meta-grid,
   .filter-panel,
   .auth-panel {
     grid-template-columns: 1fr;
@@ -638,7 +732,8 @@ textarea {
 
   .topbar,
   .section-heading,
-  .status-row {
+  .status-row,
+  .dictation-bar {
     flex-direction: column;
     align-items: flex-start;
   }
