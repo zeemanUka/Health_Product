@@ -2,126 +2,204 @@
 
 This folder contains the FastAPI backend for the clinician-facing consultation product.
 
-## Current Scope
+## What It Handles
 
-The current backend includes:
+- Clerk bearer-token verification through JWKS
+- `clerk_user_id`-scoped user, patient, tag, visit, and settings data
+- placeholder subscription gating
+- OpenRouter-backed consultation transforms
+- Resend-backed patient email delivery
+- SQLite persistence with SQLAlchemy and Alembic
 
-- a production-shaped Python project
-- a FastAPI app entrypoint
-- environment-driven configuration loading
-- SQLAlchemy models and session wiring
-- Alembic configuration and an initial schema migration
-- Clerk JWT verification scaffolding
-- a routed health endpoint
-- a protected auth context endpoint
-- placeholder subscription status endpoints
-- subscribed-only gating for patient, visit, and tag routes
-- patient CRUD endpoints
-- visit CRUD endpoints
-- OpenRouter transform preview and persisted visit-transform endpoints
-- email sender settings endpoints
-- Resend-backed visit email delivery with send status tracking
-- filtered patient listing with search, date range, tags, sort, and pagination
-- distinct tag listing for the current user
-- ownership-scoped query behavior across patient and visit routes
-- backend tests for placeholder activation, scoping, patient filtering, transform behavior, and email delivery
-- Docker packaging
+## Current API Surface
+
+- `GET /api/health`
+- `GET /api/auth/me`
+- `GET /api/subscription`
+- `POST /api/subscription/activate`
+- `POST /api/subscription/cancel`
+- `GET /api/settings/profile`
+- `PATCH /api/settings/profile`
+- `GET /api/settings/email`
+- `PATCH /api/settings/email`
+- `GET /api/settings/operations`
+- `PATCH /api/settings/operations`
+- patient CRUD and filtered patient listing
+- patient visit CRUD
+- `GET /api/tags`
+- `POST /api/transforms/preview`
+- `POST /api/visits/{visit_id}/transform`
+- `POST /api/visits/{visit_id}/send-email`
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` and set values as needed.
+Copy `.env.example` to `.env`.
+
+### App and database
 
 - `APP_NAME`
 - `APP_ENV`
 - `API_PREFIX`
 - `FRONTEND_ORIGINS`
 - `SQLITE_PATH`
+
+### Clerk
+
 - `CLERK_JWKS_URL`
 - `CLERK_ISSUER`
 - `CLERK_AUDIENCE`
+
+`CLERK_AUDIENCE` can be left empty if your Clerk token setup does not require an audience check.
+
+### OpenRouter
+
 - `OPENROUTER_API_KEY`
 - `OPENROUTER_MODEL`
 - `OPENROUTER_API_URL`
 - `OPENROUTER_TIMEOUT_SECONDS`
 - `OPENROUTER_SITE_URL`
 - `OPENROUTER_APP_NAME`
+
+### Resend
+
 - `RESEND_API_KEY`
 - `RESEND_API_URL`
 - `RESEND_TIMEOUT_SECONDS`
 - `RESEND_FROM_EMAIL`
 - `RESEND_FROM_NAME`
 
-## Run Locally
+## Local Development
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+cp .env.example .env
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-## Health Check
+Default local URL:
 
-```bash
-curl http://localhost:8000/api/health
-```
+- `http://localhost:8000`
 
-## Test
+Useful endpoints:
+
+- health: `http://localhost:8000/api/health`
+- OpenAPI: `http://localhost:8000/openapi.json`
+- Swagger UI: `http://localhost:8000/docs`
+
+## Tests
+
+Run the backend test suite from `backend/`:
 
 ```bash
 pytest -q
 ```
 
-## Placeholder Billing
+## Migration Workflow
 
-The current subscription flow is intentionally not connected to Stripe, Clerk Billing, or any other payment processor.
-
-- card-shaped input is validated server-side
-- raw card data is not persisted
-- only subscription state needed for access gating is stored
-- patient, visit, and tag routes require an active placeholder subscription
-
-## Transform Flow
-
-The current transform layer uses OpenRouter chat completions with a required tool-calling loop.
-
-- `POST /api/transforms/preview` generates structured note output and a patient email draft from raw input
-- `POST /api/visits/{visit_id}/transform` runs the same transform flow and persists the result on the visit
-- failed upstream calls mark the visit transform state as `failed`
-
-## Email Delivery
-
-The current email layer keeps provider credentials on the backend and sends patient follow-up emails through Resend.
-
-- `GET /api/settings/email` returns the current sender defaults plus the effective sender that will be used
-- `PATCH /api/settings/email` stores clinician-level sender overrides without exposing provider keys
-- `POST /api/visits/{visit_id}/send-email` sends the current visit draft to the patient email on file
-- send attempts require an active placeholder subscription, a patient email, a saved email subject, and a saved email body
-- successful sends store the provider email ID and sent timestamp on the visit
-- failed sends mark the visit email state as `failed`
-
-## Migrations
-
-Apply the current schema:
+Apply all migrations:
 
 ```bash
 alembic upgrade head
 ```
 
-Create a new migration after model changes:
+Create a new migration:
 
 ```bash
 alembic revision --autogenerate -m "describe change"
 ```
 
+Rollback one migration:
+
+```bash
+alembic downgrade -1
+```
+
+If a model change affects API behavior, apply the migration before testing the frontend against the changed backend.
+
+## Auth and Data Scoping
+
+- every protected route requires a Clerk bearer token
+- backend verification uses Clerk JWKS and issuer values from env
+- the local user record is keyed by `clerk_user_id`
+- all patient, tag, visit, and settings queries are scoped to the authenticated clinician
+
+## Placeholder Billing
+
+The subscription flow is intentionally not connected to Stripe, Clerk Billing, or any live payment processor.
+
+- card-shaped input is validated
+- raw card details are not stored
+- only subscription state needed for access gating is persisted
+- this implementation must be replaced before production payment collection
+
+## Transform Behavior
+
+The transform layer uses OpenRouter chat completions with a required tool-calling loop.
+
+- `POST /api/transforms/preview` generates structured output without creating a visit
+- `POST /api/visits/{visit_id}/transform` persists structured visit output and draft patient email fields
+- failed upstream calls mark the visit transform state as `failed`
+- transform routes are additionally controlled by the clinician operational toggle stored in settings
+
+Required transform-related env:
+
+- `OPENROUTER_API_KEY`
+- `OPENROUTER_MODEL`
+
+## Email Delivery Behavior
+
+The email layer keeps provider credentials on the backend and sends through Resend.
+
+- sender defaults are stored per clinician through `/api/settings/email`
+- the effective sender can fall back to configured backend defaults
+- `POST /api/visits/{visit_id}/send-email` sends the saved draft to the patient email on file
+- successful sends store provider message ID and sent timestamp
+- failed sends mark the visit email state as `failed`
+- delivery routes are additionally controlled by the clinician operational toggle stored in settings
+
+Required email-related env:
+
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL`
+
 ## Docker
 
-Build and run:
+Build:
 
 ```bash
 docker build -t healthtech-backend .
-docker run --rm -p 8000:8000 healthtech-backend
 ```
 
-The SQLite file will need a persistent mounted volume in deployment. That is intentionally documented early because container restarts without a volume will lose local database state.
+Run locally with a mounted SQLite volume:
+
+```bash
+docker run \
+  --rm \
+  -p 8000:8000 \
+  -e SQLITE_PATH=/data/app.db \
+  -v "$(pwd)/data:/data" \
+  healthtech-backend
+```
+
+## Deployment Notes
+
+This backend is intended for a container host with persistent storage.
+
+Production requirements:
+
+- mount a persistent disk or volume for the SQLite file
+- set `SQLITE_PATH` to the mounted storage path
+- set production Clerk, OpenRouter, and Resend env vars
+- run `alembic upgrade head`
+- set `FRONTEND_ORIGINS` to the deployed frontend origin
+
+SQLite-specific operational constraints:
+
+- do not deploy this backend as a horizontally scaled multi-writer service
+- prefer a single backend instance
+- treat the mounted volume as mandatory, not optional
+
+Without a persistent volume, container restarts lose the database. Without a single-instance deployment model, SQLite write coordination becomes risky.
