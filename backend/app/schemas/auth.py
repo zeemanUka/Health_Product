@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -8,3 +10,6 @@ class CurrentUserResponse(BaseModel):
     last_name: str | None
     display_name: str | None
     subscription_status: str | None
+    subscription_active: bool = False
+    subscription_plan_name: str | None = None
+    subscription_activated_at: datetime | None = None

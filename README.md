@@ -7,15 +7,16 @@ This repository is organized as a monorepo with two application surfaces:
 
 ## Current Status
 
-The repository now includes the monorepo scaffold plus the first usable backend API surface:
+The repository now includes the monorepo scaffold, the first usable backend API surface, and a placeholder subscription gate:
 
 - FastAPI app wiring with CORS and environment-based settings
 - SQLAlchemy model definitions for users, patients, tags, visits, and subscriptions
 - Alembic setup with an initial schema migration
 - Clerk JWT verification scaffolding with a protected auth context route
 - Ownership-scoped patient, visit, and tag endpoints
+- Placeholder subscription endpoints and subscribed-only backend gating
 - Backend tests covering scoping, filtering, and `last_visit_at` updates
-- Next.js Pages Router scaffold with a flat-color marketing shell and app placeholder route
+- Next.js Pages Router scaffold with a flat-color app shell and settings-based billing preview
 
 ## Repository Layout
 
@@ -81,7 +82,7 @@ The frontend expects the backend at `http://localhost:8000` by default.
 
 The next phases should add the remaining product layers:
 
-- subscription gating placeholder flows
 - OpenRouter transformation endpoints
 - Resend delivery endpoints
-- frontend auth and workflow wiring
+- Clerk-authenticated frontend API wiring
+- consultation and patient management screens that consume the protected backend routes

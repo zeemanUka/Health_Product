@@ -14,12 +14,14 @@ The current backend includes:
 - Clerk JWT verification scaffolding
 - a routed health endpoint
 - a protected auth context endpoint
+- placeholder subscription status endpoints
+- subscribed-only gating for patient, visit, and tag routes
 - patient CRUD endpoints
 - visit CRUD endpoints
 - filtered patient listing with search, date range, tags, sort, and pagination
 - distinct tag listing for the current user
 - ownership-scoped query behavior across patient and visit routes
-- backend tests for scoping and patient filtering behavior
+- backend tests for placeholder activation, scoping, and patient filtering behavior
 - Docker packaging
 
 ## Environment Variables
@@ -60,6 +62,15 @@ curl http://localhost:8000/api/health
 ```bash
 pytest -q
 ```
+
+## Placeholder Billing
+
+The current subscription flow is intentionally not connected to Stripe, Clerk Billing, or any other payment processor.
+
+- card-shaped input is validated server-side
+- raw card data is not persisted
+- only subscription state needed for access gating is stored
+- patient, visit, and tag routes require an active placeholder subscription
 
 ## Migrations
 

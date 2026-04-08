@@ -3,7 +3,7 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
-from app.api.deps import CurrentUser, DBSession
+from app.api.deps import DBSession, SubscribedCurrentUser
 from app.schemas.patient import (
     PatientCreate,
     PatientListResponse,
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/patients", tags=["patients"])
 @router.get("", response_model=PatientListResponse)
 def list_patients(
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
     q: str | None = Query(default=None),
     date_from: date | None = Query(default=None, alias="from"),
     date_to: date | None = Query(default=None, alias="to"),
@@ -71,7 +71,7 @@ def list_patients(
 def create_patient_record(
     payload: PatientCreate,
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
 ) -> PatientResponse:
     patient = create_patient(
         db_session=db_session,
@@ -85,7 +85,7 @@ def create_patient_record(
 def read_patient(
     patient_id: str,
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
 ) -> PatientResponse:
     patient = get_patient_or_404(db_session, current_user.clerk_user_id, patient_id)
     return serialize_patient(patient)
@@ -96,7 +96,7 @@ def update_patient_record(
     patient_id: str,
     payload: PatientUpdate,
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
 ) -> PatientResponse:
     patient = get_patient_or_404(db_session, current_user.clerk_user_id, patient_id)
     patient = update_patient(db_session, current_user.clerk_user_id, patient, payload)
@@ -107,7 +107,7 @@ def update_patient_record(
 def delete_patient_record(
     patient_id: str,
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
 ) -> Response:
     patient = get_patient_or_404(db_session, current_user.clerk_user_id, patient_id)
     delete_patient(db_session, current_user.clerk_user_id, patient)
@@ -118,7 +118,7 @@ def delete_patient_record(
 def read_patient_visits(
     patient_id: str,
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
 ) -> VisitListResponse:
     patient = get_patient_or_404(db_session, current_user.clerk_user_id, patient_id)
     visits = list_patient_visits(db_session, patient.id)
@@ -134,7 +134,7 @@ def create_patient_visit(
     patient_id: str,
     payload: VisitCreate,
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
 ) -> VisitResponse:
     patient = get_patient_or_404(db_session, current_user.clerk_user_id, patient_id)
     visit = create_visit(db_session, patient, payload)

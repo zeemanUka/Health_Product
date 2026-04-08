@@ -4,11 +4,13 @@ This folder contains the Next.js Pages Router frontend for the clinician-facing 
 
 ## Current Scope
 
-Phase 1 sets up:
+The current frontend includes:
 
 - a TypeScript Next.js app shell
 - a branded landing page
-- a placeholder app route
+- an application overview route
+- a settings route with placeholder billing form validation
+- active and inactive subscription status cards
 - shared styling foundations
 - environment variable templates
 
@@ -34,3 +36,6 @@ npm run dev
 - `npm run start`
 - `npm run typecheck`
 
+## Billing Note
+
+The settings page currently presents a client-side placeholder billing experience that mirrors the backend subscription contract. Clerk-authenticated API wiring is still pending, so the frontend does not yet submit this form to the FastAPI subscription endpoints.

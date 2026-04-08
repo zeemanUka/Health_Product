@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Response, status
 
-from app.api.deps import CurrentUser, DBSession
+from app.api.deps import DBSession, SubscribedCurrentUser
 from app.schemas.visit import VisitResponse, VisitUpdate
 from app.services.visit import (
     delete_visit,
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/visits", tags=["visits"])
 def read_visit(
     visit_id: str,
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
 ) -> VisitResponse:
     visit = get_visit_or_404(db_session, current_user.clerk_user_id, visit_id)
     return serialize_visit(visit)
@@ -28,7 +28,7 @@ def update_visit_record(
     visit_id: str,
     payload: VisitUpdate,
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
 ) -> VisitResponse:
     visit = get_visit_or_404(db_session, current_user.clerk_user_id, visit_id)
     visit = update_visit(db_session, visit, payload)
@@ -39,7 +39,7 @@ def update_visit_record(
 def delete_visit_record(
     visit_id: str,
     db_session: DBSession,
-    current_user: CurrentUser,
+    current_user: SubscribedCurrentUser,
 ) -> Response:
     visit = get_visit_or_404(db_session, current_user.clerk_user_id, visit_id)
     delete_visit(db_session, visit)

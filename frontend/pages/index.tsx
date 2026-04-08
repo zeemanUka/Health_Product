@@ -22,6 +22,7 @@ const productSignals = [
 const readinessItems = [
   "Next.js Pages Router with TypeScript",
   "FastAPI service boundary with environment-based config",
+  "Placeholder subscription gate available",
   "OpenRouter planned for note transformation",
   "Resend planned for server-side email delivery",
 ];
@@ -55,7 +56,7 @@ export default function HomePage() {
           </div>
           <div className="hero-stat accent-panel">
             <span>Current state</span>
-            <strong>Phase 1 complete</strong>
+            <strong>Subscription gate ready</strong>
           </div>
         </div>
       </section>
@@ -76,9 +77,9 @@ export default function HomePage() {
         </div>
         <div className="band-card">
           <p>
-            The backend and frontend now have stable entrypoints, docs, and env
-            templates so Phase 2 can move directly into database, auth, and API
-            work.
+            The backend now includes scoped patient APIs and a placeholder
+            subscription gate, while the frontend exposes the flat-color settings
+            experience for activating that gated state.
           </p>
         </div>
       </section>
@@ -97,4 +98,3 @@ export default function HomePage() {
     </MarketingShell>
   );
 }
-

@@ -1,5 +1,21 @@
+def build_activation_payload():
+    return {
+        "cardholder_name": "Dr Ada Okafor",
+        "card_number": "4242 4242 4242 4242",
+        "expiry_month": 12,
+        "expiry_year": 2030,
+        "cvc": "123",
+        "agreed_to_placeholder_terms": True,
+    }
+
+
 def test_patient_routes_are_scoped_to_current_user(client):
     test_client, state = client
+    activation_response = test_client.post(
+        "/api/subscription/activate",
+        json=build_activation_payload(),
+    )
+    assert activation_response.status_code == 200
 
     patient_response = test_client.post(
         "/api/patients",
@@ -32,6 +48,12 @@ def test_patient_routes_are_scoped_to_current_user(client):
     state["last_name"] = "Clinician"
     state["display_name"] = "Beta Clinician"
 
+    second_activation = test_client.post(
+        "/api/subscription/activate",
+        json=build_activation_payload(),
+    )
+    assert second_activation.status_code == 200
+
     assert test_client.get(f"/api/patients/{patient_id}").status_code == 404
     assert test_client.get(f"/api/visits/{visit_id}").status_code == 404
     assert test_client.patch(
@@ -43,6 +65,11 @@ def test_patient_routes_are_scoped_to_current_user(client):
 
 def test_patient_filters_tags_and_last_visit_tracking(client):
     test_client, _state = client
+    activation_response = test_client.post(
+        "/api/subscription/activate",
+        json=build_activation_payload(),
+    )
+    assert activation_response.status_code == 200
 
     alice = test_client.post(
         "/api/patients",
