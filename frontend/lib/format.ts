@@ -34,3 +34,31 @@ export function formatInitials(value: string) {
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 }
+
+
+export function formatTransformStatusLabel(status: "pending" | "completed" | "failed") {
+  switch (status) {
+    case "pending":
+      return "Summary not generated";
+    case "completed":
+      return "Summary ready";
+    case "failed":
+      return "Summary failed";
+    default:
+      return status;
+  }
+}
+
+
+export function formatEmailStatusLabel(status: "draft" | "sent" | "failed") {
+  switch (status) {
+    case "draft":
+      return "Email draft";
+    case "sent":
+      return "Email sent";
+    case "failed":
+      return "Email failed";
+    default:
+      return status;
+  }
+}

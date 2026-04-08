@@ -11,8 +11,8 @@ export default function SignInPage() {
           <p className="eyebrow">Sign in</p>
           <h1>Access the clinician workspace.</h1>
           <p>
-            Use your Clerk account to open the protected app routes and connect
-            your session to the FastAPI backend.
+            Sign in with your team account to open the clinician workspace. Your session stays private
+            to you.
           </p>
         </div>
         <div className="auth-card">

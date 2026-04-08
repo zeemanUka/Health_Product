@@ -111,13 +111,13 @@ export default function ProfilePage() {
   return (
     <AppShell
       currentUser={currentUser}
-      description="Review Clerk identity details, shape the clinician-facing profile, and confirm the integration settings that drive transforms and patient email delivery."
+      description="Confirm your account details, set how your name appears in the workspace, and see whether visit summaries and patient email are turned on."
       eyebrow="Profile"
-      title="Manage the clinician identity used across the app."
+      title="Your profile and preferences."
     >
       <section className="content-grid profile-grid">
         <article className="panel feature-panel">
-          <p className="eyebrow">Clerk account</p>
+          <p className="eyebrow">Account</p>
           <h2>{profileHeading}</h2>
           <div className="status-detail-list profile-detail-list">
             <div>
@@ -209,14 +209,14 @@ export default function ProfilePage() {
 
       <section className="stats-grid stats-grid-operations">
         <article className="panel stat-card">
-          <p className="eyebrow">Transforms</p>
-          <strong>{currentUser?.transforms_enabled ? "Enabled" : "Disabled"}</strong>
-          <span>The consultation transform route follows the operational setting stored in the backend.</span>
+          <p className="eyebrow">Visit summaries</p>
+          <strong>{currentUser?.transforms_enabled ? "On" : "Off"}</strong>
+          <span>When on, you can generate structured summaries from consultation notes. Manage this in Settings.</span>
         </article>
         <article className="panel stat-card">
           <p className="eyebrow">Patient email</p>
-          <strong>{currentUser?.patient_email_enabled ? "Enabled" : "Disabled"}</strong>
-          <span>Patient delivery can be disabled without changing sender defaults or subscription state.</span>
+          <strong>{currentUser?.patient_email_enabled ? "On" : "Off"}</strong>
+          <span>When off, sending follow-up email from a visit is disabled until you turn it back on in Settings.</span>
         </article>
         <article className="panel stat-card">
           <p className="eyebrow">Sender identity</p>

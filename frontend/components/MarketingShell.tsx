@@ -17,8 +17,8 @@ export function MarketingShell({ children }: MarketingShellProps) {
         </Link>
         <nav className="topnav">
           <a href="#product">Product</a>
-          <a href="#workflow">Workflow</a>
-          <a href="#readiness">Readiness</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#benefits">Benefits</a>
         </nav>
         <div className="topbar-actions">
           <SignedOut>

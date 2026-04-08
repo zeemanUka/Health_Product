@@ -15,7 +15,7 @@ export default function App({ Component, pageProps }: AppProps) {
           colorPrimary: "#cb5b37",
           colorBackground: "#fff9f2",
           colorText: "#18201d",
-          colorTextSecondary: "#5f6964",
+          colorTextSecondary: "#3d4542",
           colorNeutral: "#d5c8b6",
           borderRadius: "1rem",
         },

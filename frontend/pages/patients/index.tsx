@@ -17,7 +17,12 @@ import {
   updatePatient,
 } from "../../lib/api";
 import { withProtectedPage } from "../../lib/auth";
-import { formatDateLabel, formatDateTimeLabel } from "../../lib/format";
+import {
+  formatDateLabel,
+  formatDateTimeLabel,
+  formatEmailStatusLabel,
+  formatTransformStatusLabel,
+} from "../../lib/format";
 
 
 type SortValue = "last_visit_desc" | "last_visit_asc" | "name_asc" | "name_desc";
@@ -492,9 +497,9 @@ export default function PatientsPage() {
   return (
     <AppShell
       currentUser={currentUser}
-      description="The patient workspace now supports debounced directory filtering, URL-synced state, and inline create or edit flows backed by the protected API."
+      description="Search and filter your list, open a patient to edit details, and jump straight into a consultation when you need to."
       eyebrow="Patients"
-      title="Manage patient records and filters."
+      title="Patient directory and records."
     >
       <section className="panel filter-panel patient-filter-panel">
         <label className="field">
@@ -559,10 +564,10 @@ export default function PatientsPage() {
       {locked ? (
         <section className="panel empty-panel">
           <p className="eyebrow">Access required</p>
-          <h2>Patient routes are locked until placeholder access is active.</h2>
+          <h2>Patient features need active access.</h2>
           <p>
-            The auth integration is working, but the backend still requires an
-            active placeholder subscription before it returns patient data.
+            You are signed in, but the patient directory stays closed until you activate placeholder access in
+            Settings.
           </p>
           <Link className="primary-action" href="/settings">
             Open settings
@@ -750,8 +755,8 @@ export default function PatientsPage() {
                       {visits.slice(0, 6).map((visit) => (
                         <article className="structured-card" key={visit.id}>
                           <strong>{formatDateLabel(visit.date_of_visit)}</strong>
-                          <p>{visit.transform_status} transform</p>
-                          <p>{visit.email_status} email</p>
+                          <p>{formatTransformStatusLabel(visit.transform_status)}</p>
+                          <p>{formatEmailStatusLabel(visit.email_status)}</p>
                         </article>
                       ))}
                     </div>

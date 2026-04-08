@@ -97,15 +97,15 @@ export default function AppPage() {
   return (
     <AppShell
       currentUser={currentUser}
-      description="This workspace now reads Clerk session state, talks to the backend with bearer tokens, and exposes the first protected clinician surfaces."
-      eyebrow="Application"
-      title="The protected workspace is in place."
+      description="Your dashboard for patients, consultations, profile, and delivery settings—everything stays tied to your signed-in account."
+      eyebrow="Overview"
+      title="Welcome to your workspace."
     >
       <section className="stats-grid">
         <article className="panel stat-card">
           <p className="eyebrow">Auth scope</p>
           <strong>{currentUser?.email || "Loading session"}</strong>
-          <span>The Clerk session now drives protected page access and backend authorization.</span>
+          <span>Signed-in sessions keep your data scoped to your account.</span>
         </article>
         <article className="panel stat-card">
           <p className="eyebrow">Subscription</p>
@@ -133,13 +133,13 @@ export default function AppPage() {
           <p className="eyebrow">Operations</p>
           <strong>
             {currentUser?.transforms_enabled === false || currentUser?.patient_email_enabled === false
-              ? "Review API toggles"
-              : "Routes enabled"}
+              ? "Review workflow settings"
+              : "All set"}
           </strong>
           <span>
             {currentUser?.transforms_enabled === false || currentUser?.patient_email_enabled === false
               ? "One or more consultation actions are disabled in settings."
-              : "Transforms and patient delivery are available when the visit prerequisites are satisfied."}
+              : "Visit summaries and patient email are available when visit details and sender settings are complete."}
           </span>
         </article>
       </section>
@@ -149,7 +149,7 @@ export default function AppPage() {
           <div className="section-heading">
             <div>
               <p className="eyebrow">Patient preview</p>
-              <h2>Connected to the scoped patient API</h2>
+              <h2>Recent patients</h2>
             </div>
             <Link className="secondary-button" href="/patients">
               Open directory
@@ -186,14 +186,14 @@ export default function AppPage() {
         <article className="panel feature-panel">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Rollout focus</p>
-              <h2>The next screens are scaffolded and connected.</h2>
+              <p className="eyebrow">Where to go next</p>
+              <h2>Pick up where you left off.</h2>
             </div>
           </div>
           <ul className="task-list">
-            <li>Patients page fetches the backend directory with auth and filter state.</li>
-            <li>Consultation page now respects subscription state and operational toggles.</li>
-            <li>Profile and settings now update clinician fields, delivery defaults, and API toggles.</li>
+            <li>Patients: search, filter, and update records in one directory.</li>
+            <li>Consultation: notes, visit summary, email preview, and send.</li>
+            <li>Profile and settings: your name, sender details, and workflow options.</li>
           </ul>
         </article>
       </section>

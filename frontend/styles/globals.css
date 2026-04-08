@@ -10,9 +10,11 @@
   --support-soft: #dcebe7;
   --warning-soft: #eddcc0;
   --ink: #18201d;
-  --muted: #5f6964;
+  --muted: #3d4542;
+  --placeholder: rgb(24 32 29 / 0.5);
   --line: #d4c6b5;
   --line-strong: #bfae99;
+  --btn-text-on-accent: #ffffff;
 }
 
 * {
@@ -29,6 +31,12 @@ body {
   color: var(--ink);
   font-family: "Avenir Next", "Segoe UI", sans-serif;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
 }
 
 a {
@@ -49,7 +57,7 @@ button {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 textarea {
@@ -74,6 +82,8 @@ textarea {
 .task-panel,
 .auth-card,
 .auth-copy {
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--surface);
@@ -81,6 +91,7 @@ textarea {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
@@ -100,6 +111,7 @@ textarea {
 .topnav,
 .topbar-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
 }
@@ -107,6 +119,17 @@ textarea {
 .topnav {
   color: var(--muted);
   font-size: 0.94rem;
+}
+
+.topnav a:hover,
+.topnav a:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+.topnav a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .topbar-actions {
@@ -131,6 +154,7 @@ textarea {
 .app-layout,
 .stats-grid,
 .content-grid,
+.consultation-results-grid,
 .settings-grid,
 .feature-grid,
 .consultation-grid {
@@ -140,9 +164,10 @@ textarea {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 24px;
   align-items: stretch;
+  min-width: 0;
 }
 
 .hero-copy,
@@ -207,26 +232,62 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 18px;
-  border: 1px solid transparent;
+  min-height: 52px;
+  padding: 0 24px;
   border-radius: 999px;
-  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .primary-action {
+  border: 2px solid var(--accent-strong);
   background: var(--accent);
-  color: #fff8f2;
+  color: var(--btn-text-on-accent);
+  box-shadow: 0 1px 2px rgb(24 32 29 / 0.08);
 }
 
 .primary-action:hover {
   background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.primary-action:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .secondary-action,
 .secondary-button {
-  border-color: var(--line);
+  border: 2px solid var(--line-strong);
   background: var(--surface-muted);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(24 32 29 / 0.06);
+}
+
+.secondary-action:hover,
+.secondary-button:hover {
+  border-color: #a89882;
+  background: #f4e9dc;
+}
+
+.secondary-action:focus-visible,
+.secondary-button:focus-visible {
+  outline: 3px solid #d88970;
+  outline-offset: 3px;
+}
+
+a.primary-action,
+a.primary-action:visited {
+  color: var(--btn-text-on-accent);
+}
+
+a.secondary-action,
+a.secondary-action:visited,
+a.secondary-button,
+a.secondary-button:visited {
   color: var(--ink);
 }
 
@@ -265,6 +326,10 @@ textarea {
 
 .accent-panel {
   background: #e8c7bb;
+}
+
+.accent-panel .hero-stat strong {
+  color: var(--ink);
 }
 
 .feature-grid {
@@ -309,6 +374,7 @@ textarea {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 24px;
+  min-width: 0;
 }
 
 .band-copy,
@@ -333,8 +399,9 @@ textarea {
 
 .app-layout {
   display: grid;
-  grid-template-columns: 286px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 286px) minmax(0, 1fr);
   gap: 24px;
+  min-width: 0;
 }
 
 .app-sidebar {
@@ -367,7 +434,14 @@ textarea {
   border-radius: 18px;
   background: var(--surface-muted);
   color: var(--muted);
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.app-nav-link:focus-visible {
+  outline: 3px solid #d88970;
+  outline-offset: 2px;
 }
 
 .app-nav-link.active {
@@ -401,6 +475,7 @@ textarea {
 .app-content {
   display: grid;
   gap: 24px;
+  min-width: 0;
 }
 
 .app-header {
@@ -456,10 +531,10 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 16px;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -534,6 +609,7 @@ textarea {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 24px;
+  min-width: 0;
 }
 
 .settings-grid-expanded,
@@ -547,8 +623,31 @@ textarea {
 }
 
 .patient-management-grid {
-  grid-template-columns: minmax(320px, 0.92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
+}
+
+@media (min-width: 981px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  }
+
+  .patient-management-grid {
+    grid-template-columns: minmax(300px, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .app-layout {
+    grid-template-columns: 286px minmax(0, 1fr);
+  }
+
+  .topbar {
+    flex-wrap: nowrap;
+  }
+
+  .topnav,
+  .topbar-actions {
+    flex-wrap: nowrap;
+  }
 }
 
 .billing-form,
@@ -716,21 +815,37 @@ textarea {
 }
 
 .dictation-bar p,
-.structured-card p,
 .visit-picker span {
   margin: 0;
   color: var(--muted);
   line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.structured-card p {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.structured-card strong {
+  color: var(--ink);
+}
+
+.visit-picker strong {
+  color: var(--ink);
 }
 
 .state-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 16px;
   border-radius: 999px;
   background: var(--warning-soft);
-  font-size: 0.84rem;
+  color: var(--ink);
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -748,6 +863,13 @@ textarea {
   width: 100%;
   padding: 16px 18px;
   text-align: left;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.visit-picker:focus-visible {
+  outline: 3px solid #d88970;
+  outline-offset: 2px;
 }
 
 .visit-picker.active {
@@ -756,7 +878,10 @@ textarea {
 }
 
 .consultation-results-grid {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  min-width: 0;
 }
 
 .structured-stack {
@@ -807,6 +932,11 @@ textarea {
   background: #ecd2c7;
 }
 
+.patient-row:focus-visible {
+  outline: 3px solid #d88970;
+  outline-offset: 2px;
+}
+
 .patient-row .list-card-meta {
   align-items: flex-end;
   text-align: right;
@@ -827,11 +957,17 @@ textarea {
 .chip-button {
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
-  padding: 0 14px;
+  min-height: 42px;
+  padding: 0 16px;
   border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.chip-button:focus-visible {
+  outline: 3px solid #d88970;
+  outline-offset: 2px;
 }
 
 .tag-chip {
@@ -840,7 +976,7 @@ textarea {
 }
 
 .chip-button {
-  border: 1px solid var(--line);
+  border: 2px solid var(--line-strong);
   background: var(--surface-muted);
   color: var(--ink);
 }
@@ -855,7 +991,7 @@ textarea {
   gap: 8px;
   margin: 0;
   padding-left: 18px;
-  color: var(--muted);
+  color: var(--ink);
 }
 
 .empty-panel {
@@ -885,6 +1021,8 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
 }
 
 @media (max-width: 980px) {
@@ -898,6 +1036,7 @@ textarea {
   .settings-grid,
   .consultation-grid,
   .consultation-results-grid,
+  .patient-management-grid,
   .structured-grid,
   .consultation-meta-grid,
   .filter-panel,
@@ -915,6 +1054,12 @@ textarea {
     align-items: flex-start;
   }
 
+  .dictation-bar .action-cluster {
+    align-self: stretch;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
   .topbar-actions {
     margin-left: 0;
     width: 100%;
@@ -927,6 +1072,43 @@ textarea {
 
   .patient-editor-panel {
     position: static;
+  }
+
+  .app-sidebar {
+    padding: 18px 16px;
+  }
+
+  .app-sidebar .app-nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin: 0 -4px;
+    padding-left: 4px;
+    padding-right: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .app-sidebar .app-nav-link {
+    flex: 0 0 auto;
+  }
+
+  .app-sidebar-card {
+    margin-top: 12px;
+  }
+
+  .user-button-bar {
+    align-self: stretch;
+  }
+
+  .callout-strip .secondary-button,
+  .callout-strip .primary-action {
+    align-self: stretch;
+    text-align: center;
+    justify-content: center;
   }
 }
 
@@ -963,5 +1145,76 @@ textarea {
     flex-direction: column;
     align-items: flex-start;
     text-align: left;
+  }
+
+  .patient-list-panel .stack-list {
+    max-height: min(280px, 42vh);
+  }
+
+  .section-heading .action-cluster {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .section-heading .action-cluster .primary-action,
+  .section-heading .action-cluster .secondary-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions .primary-action,
+  .form-actions .secondary-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .filter-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-actions .primary-action,
+  .filter-actions .secondary-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .consultation-editor .stack-form .action-cluster {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .consultation-editor .stack-form .action-cluster .primary-action,
+  .consultation-editor .stack-form .action-cluster .secondary-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .consultation-editor .stack-form .action-cluster .state-chip {
+    align-self: flex-start;
+  }
+
+  .empty-panel .primary-action {
+    display: inline-flex;
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .hero-actions .primary-action,
+  .hero-actions .secondary-action {
+    flex: 1 1 auto;
+    min-width: min(100%, 200px);
+    justify-content: center;
+  }
+
+  .topbar-actions {
+    flex-wrap: wrap;
   }
 }

@@ -48,10 +48,10 @@ export function AppShell({
   const senderLabel =
     currentUser?.email_sender_email || currentUser?.email || "Sender not configured";
   const operationsLabel = !currentUser
-    ? "Loading operational state"
+    ? "Loading workflow state"
     : currentUser.transforms_enabled === false || currentUser.patient_email_enabled === false
       ? "Some actions disabled in settings"
-      : "Transforms and delivery enabled";
+      : "Summaries and email delivery on";
 
   return (
     <div className="site-frame site-frame-app">

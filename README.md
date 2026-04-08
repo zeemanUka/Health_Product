@@ -5,7 +5,7 @@ This repository contains a production-structured monorepo with two application s
 - `frontend/` for the clinician-facing Next.js Pages Router app
 - `backend/` for the FastAPI API, SQLite data layer, LLM integration, and email delivery
 
-The product supports authenticated clinicians, patient and consultation management, OpenRouter-powered consultation transforms, optional Resend-based patient email delivery, and placeholder subscription gating.
+The product supports authenticated clinicians, patient and consultation management, OpenRouter-powered consultation transforms, optional SMTP-based patient email delivery, and placeholder subscription gating.
 
 ## Architecture
 
@@ -20,7 +20,7 @@ Consultation workflow
   -> backend stores visit in SQLite
   -> backend calls OpenRouter with tool-calling flow
   -> backend persists structured output and patient email draft
-  -> backend sends patient email through Resend when enabled
+  -> backend sends patient email through SMTP when enabled
 ```
 
 ## Repository Layout
@@ -52,7 +52,7 @@ task.md
 - ORM and migrations: SQLAlchemy 2.x and Alembic
 - Auth: Clerk
 - LLM provider: OpenRouter
-- Email provider: Resend
+- Email provider: SMTP
 - Tag model: normalized tag tables instead of JSON text
 - API contract source: FastAPI OpenAPI
 
@@ -121,7 +121,7 @@ To use the authenticated app locally you will need:
 - backend Clerk JWKS and issuer values
 - frontend Clerk publishable key and secret key
 - an OpenRouter API key for transforms
-- a Resend API key plus sender email for delivery
+- SMTP server credentials plus a sender email for delivery
 
 ## Migration Workflow
 
@@ -174,13 +174,17 @@ OpenRouter:
 - `OPENROUTER_SITE_URL`
 - `OPENROUTER_APP_NAME`
 
-Resend:
+SMTP:
 
-- `RESEND_API_KEY`
-- `RESEND_API_URL`
-- `RESEND_TIMEOUT_SECONDS`
-- `RESEND_FROM_EMAIL`
-- `RESEND_FROM_NAME`
+- `SMTP_HOST`
+- `SMTP_PORT`
+- `SMTP_USERNAME`
+- `SMTP_PASSWORD`
+- `SMTP_USE_TLS`
+- `SMTP_USE_STARTTLS`
+- `SMTP_TIMEOUT_SECONDS`
+- `SMTP_FROM_EMAIL`
+- `SMTP_FROM_NAME`
 
 ### Frontend
 
@@ -253,7 +257,7 @@ If the backend container restarts without a persistent volume, the database file
 
 - configure Clerk production keys and issuer settings
 - configure OpenRouter API key and model
-- configure Resend API key and verified sender email
+- configure SMTP server credentials and sender email
 - set `FRONTEND_ORIGINS` to the deployed frontend origin
 - mount persistent storage for SQLite
 - run `alembic upgrade head`

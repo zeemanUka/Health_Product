@@ -276,9 +276,9 @@ export default function SettingsPage() {
   return (
     <AppShell
       currentUser={currentUser}
-      description="Control placeholder access, sender identity, and the operational toggles that decide whether transforms and patient delivery routes should run."
+      description="Manage subscription access, who emails are sent from, and whether visit summaries and patient email sending are available in your workflow."
       eyebrow="Settings"
-      title="Manage access, delivery, and operational controls."
+      title="Access, sender, and workflow options."
     >
       <section className="settings-grid settings-grid-expanded">
         <div className="status-stack">
@@ -294,8 +294,8 @@ export default function SettingsPage() {
               {loading
                 ? "Loading subscription state."
                 : isActive
-                  ? "Patient, visit, transform, and delivery routes can now run as long as the operational toggles stay enabled."
-                  : "The authenticated workspace is available, but subscribed-only backend routes remain blocked until placeholder access is active."}
+                  ? "Patient records, visits, visit summaries, and email delivery are available while your access stays active and the options below remain on."
+                  : "You can sign in, but patient and consultation features stay locked until you activate access here."}
             </p>
             <dl className="status-detail-list">
               <div>
@@ -325,20 +325,22 @@ export default function SettingsPage() {
 
           <article className={`panel note-card ${operationalReady ? "note-card-ready" : ""}`}>
             <p className="eyebrow">Operational guardrails</p>
-            <h2>{operationalReady ? "Transforms and delivery are enabled." : "One or more routes are disabled."}</h2>
+            <h2>
+              {operationalReady ? "Visit summaries and email delivery are on." : "One or more workflow options is turned off."}
+            </h2>
             <p>
               {operationalReady
-                ? "The consultation workflow can transform notes and send patient email if the visit and sender prerequisites are satisfied."
-                : "The backend now respects the toggles below, so disabled routes fail fast with a settings-specific message."}
+                ? "You can generate visit summaries from notes and send patient follow-up when visit details and sender information are complete."
+                : "Use the options below to turn features back on. Disabled items show a clear message in the consultation workflow."}
             </p>
             <div className="status-detail-list compact-detail-list">
               <div>
-                <dt>Transforms</dt>
-                <dd>{transformsEnabled ? "Enabled" : "Disabled"}</dd>
+                <dt>Visit summaries</dt>
+                <dd>{transformsEnabled ? "On" : "Off"}</dd>
               </div>
               <div>
                 <dt>Patient email</dt>
-                <dd>{patientEmailEnabled ? "Enabled" : "Disabled"}</dd>
+                <dd>{patientEmailEnabled ? "On" : "Off"}</dd>
               </div>
             </div>
           </article>
@@ -504,18 +506,18 @@ export default function SettingsPage() {
 
           <form className="billing-form sender-form" onSubmit={handleOperationsSubmit}>
             <div className="form-heading compact">
-              <p className="eyebrow">API toggles</p>
-              <h2>Control which backend routes should stay available.</h2>
+              <p className="eyebrow">Workflow</p>
+              <h2>Choose which consultation features are available.</h2>
               <p>
-                These toggles are enforced by the backend. Turning them off blocks
-                the associated transform or delivery actions across the app.
+                These options apply across the app. Turning one off disables the matching action until you
+                enable it again.
               </p>
             </div>
 
             <label className="toggle-card">
               <div>
-                <strong>Allow consultation transforms</strong>
-                <p>Keep the OpenRouter-backed transform routes available in the consultation workflow.</p>
+                <strong>Generate visit summaries from notes</strong>
+                <p>When on, you can produce structured visit summaries and email drafts from consultation notes.</p>
               </div>
               <input
                 checked={transformsEnabled}
@@ -526,8 +528,8 @@ export default function SettingsPage() {
 
             <label className="toggle-card">
               <div>
-                <strong>Allow patient email delivery</strong>
-                <p>Keep the SMTP-backed email send route available after draft review.</p>
+                <strong>Send patient follow-up email</strong>
+                <p>When on, you can send email to the patient after you review the draft.</p>
               </div>
               <input
                 checked={patientEmailEnabled}
@@ -538,7 +540,7 @@ export default function SettingsPage() {
 
             <div className="form-actions">
               <button className="secondary-button" disabled={submittingOperations} type="submit">
-                {submittingOperations ? "Saving API toggles" : "Save API toggles"}
+                {submittingOperations ? "Saving workflow options" : "Save workflow options"}
               </button>
             </div>
           </form>

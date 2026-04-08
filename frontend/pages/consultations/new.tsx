@@ -25,7 +25,12 @@ import {
   updateVisit,
 } from "../../lib/api";
 import { withProtectedPage } from "../../lib/auth";
-import { formatDateLabel, formatDateTimeLabel } from "../../lib/format";
+import {
+  formatDateLabel,
+  formatDateTimeLabel,
+  formatEmailStatusLabel,
+  formatTransformStatusLabel,
+} from "../../lib/format";
 
 
 type StructuredVisitData = {
@@ -403,7 +408,7 @@ export default function NewConsultationPage() {
     setNotice(null);
 
     if (!transformsEnabled) {
-      setError("Consultation transforms are disabled in settings.");
+      setError("Visit summaries are turned off in Settings.");
       return;
     }
 
@@ -419,12 +424,12 @@ export default function NewConsultationPage() {
     try {
       const transformedVisit = await transformVisit(getToken, savedVisit.id);
       upsertVisitState(transformedVisit);
-      setNotice("Structured summary and patient email draft refreshed.");
+      setNotice("Visit summary and email draft are up to date.");
     } catch (transformError) {
       setError(
         transformError instanceof Error
           ? transformError.message
-          : "Unable to transform the consultation note.",
+          : "Could not generate the visit summary. Try again.",
       );
     } finally {
       setTransforming(false);
@@ -570,17 +575,17 @@ export default function NewConsultationPage() {
   return (
     <AppShell
       currentUser={currentUser}
-      description="Capture notes, append dictation, transform the consultation into structured output, review the patient-facing email, and send it from one protected workflow."
+      description="Capture notes, add dictation if you like, generate a visit summary, review the patient email, and send when you are ready—all on one screen."
       eyebrow="Consultation"
-      title="Run the consultation workflow from one screen."
+      title="Notes, summary, and patient follow-up."
     >
       {locked ? (
         <section className="panel empty-panel">
           <p className="eyebrow">Access required</p>
-          <h2>Activate placeholder access before working on consultations.</h2>
+          <h2>Activate access to work on consultations.</h2>
           <p>
-            Clerk authentication is working, but the backend still requires active
-            placeholder access before visit and transform routes can run.
+            You are signed in, but consultation features need active access. Turn on placeholder access in
+            Settings to continue.
           </p>
           <Link className="primary-action" href="/settings">
             Open settings
@@ -595,7 +600,7 @@ export default function NewConsultationPage() {
                 <h2>Some consultation actions are disabled in settings.</h2>
                 <p>
                   {[
-                    !transformsEnabled ? "Transforms are off." : null,
+                    !transformsEnabled ? "Visit summaries are off." : null,
                     !patientEmailEnabled ? "Patient email delivery is off." : null,
                   ]
                     .filter(Boolean)
@@ -666,7 +671,7 @@ export default function NewConsultationPage() {
                   </div>
 
                   <label className="field">
-                    <span>Raw consultation notes</span>
+                    <span>Consultation notes</span>
                     <textarea
                       onChange={(event) => setRawNotes(event.target.value)}
                       placeholder="Document the visit, findings, decisions, cautions, and follow-up plan."
@@ -722,13 +727,13 @@ export default function NewConsultationPage() {
                       type="button"
                     >
                       {transforming
-                        ? "Transforming"
+                        ? "Generating summary…"
                         : activeVisit
-                          ? "Refresh transform"
-                          : "Save and transform"}
+                          ? "Refresh summary"
+                          : "Save and generate summary"}
                     </button>
                     {!transformsEnabled ? (
-                      <span className="state-chip">Transforms disabled</span>
+                      <span className="state-chip">Summaries off</span>
                     ) : null}
                     {visitIsDirty ? (
                       <span className="state-chip">Unsaved changes</span>
@@ -747,8 +752,8 @@ export default function NewConsultationPage() {
                   <li>Last visit: {formatDateTimeLabel(selectedPatient?.last_visit_at || null)}</li>
                   <li>Tags: {selectedPatient?.tag_names.join(", ") || "No tags yet"}</li>
                   <li>Sender: {emailSettings?.effective_sender_email || "Sender email still needed"}</li>
-                  <li>Transforms: {transformsEnabled ? "Enabled" : "Disabled in settings"}</li>
-                  <li>Email delivery: {patientEmailEnabled ? "Enabled" : "Disabled in settings"}</li>
+                  <li>Visit summaries: {transformsEnabled ? "On" : "Off in Settings"}</li>
+                  <li>Email delivery: {patientEmailEnabled ? "On" : "Off in Settings"}</li>
                 </ul>
               </article>
 
@@ -776,8 +781,8 @@ export default function NewConsultationPage() {
                         type="button"
                       >
                         <strong>{formatDateLabel(visit.date_of_visit)}</strong>
-                        <span>{visit.transform_status} transform</span>
-                        <span>{visit.email_status} email</span>
+                        <span>{formatTransformStatusLabel(visit.transform_status)}</span>
+                        <span>{formatEmailStatusLabel(visit.email_status)}</span>
                       </button>
                     ))}
                   </div>
@@ -788,9 +793,17 @@ export default function NewConsultationPage() {
                 <p className="eyebrow">Workflow status</p>
                 <h2>{activeVisit ? "The consultation is saved." : "This draft is still local."}</h2>
                 <ul className="task-list">
-                  <li>Transform status: {activeVisit?.transform_status || "not started"}</li>
-                  <li>Email status: {activeVisit?.email_status || "not started"}</li>
-                  <li>Last transformed: {formatDateTimeLabel(activeVisit?.transformed_at || null)}</li>
+                  <li>
+                    Summary:{" "}
+                    {activeVisit
+                      ? formatTransformStatusLabel(activeVisit.transform_status)
+                      : "Not started"}
+                  </li>
+                  <li>
+                    Email:{" "}
+                    {activeVisit ? formatEmailStatusLabel(activeVisit.email_status) : "Not started"}
+                  </li>
+                  <li>Summary updated: {formatDateTimeLabel(activeVisit?.transformed_at || null)}</li>
                   <li>Last sent: {formatDateTimeLabel(activeVisit?.email_sent_at || null)}</li>
                 </ul>
               </article>
@@ -801,11 +814,11 @@ export default function NewConsultationPage() {
             <article className="panel feature-panel">
               <div className="section-heading">
                 <div>
-                  <p className="eyebrow">Structured result</p>
+                  <p className="eyebrow">Visit summary</p>
                   <h2>
                     {structuredData
-                      ? "The transformed consultation output is available."
-                      : "Run transform to generate the structured summary."}
+                      ? "Structured visit details are ready to review."
+                      : "Generate a summary from your notes to fill this section."}
                   </h2>
                 </div>
               </div>
@@ -870,8 +883,8 @@ export default function NewConsultationPage() {
                 </div>
               ) : (
                 <div className="callout-card">
-                  <strong>No transformed output yet.</strong>
-                  <p>Save the consultation and run the transform action to populate this section.</p>
+                  <strong>No visit summary yet.</strong>
+                  <p>Save the consultation, then use “Save and generate summary” (or “Refresh summary”) to populate this section.</p>
                 </div>
               )}
             </article>
@@ -882,8 +895,8 @@ export default function NewConsultationPage() {
                   <p className="eyebrow">Patient email preview</p>
                   <h2>
                     {activeVisit?.email_subject
-                      ? "Review and adjust the outbound follow-up email."
-                      : "Transform the note to generate the first email draft."}
+                      ? "Review and adjust the follow-up email before sending."
+                      : "Generate a visit summary to create the first email draft."}
                   </h2>
                 </div>
               </div>
@@ -903,7 +916,7 @@ export default function NewConsultationPage() {
                   <span>Email body</span>
                   <textarea
                     onChange={(event) => setEmailBody(event.target.value)}
-                    placeholder="Your patient-facing summary will appear here after transform."
+                    placeholder="The patient-facing message will appear here after you generate a summary."
                     rows={14}
                     value={emailBody}
                   />
