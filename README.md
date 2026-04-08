@@ -5,9 +5,15 @@ This repository is organized as a monorepo with two application surfaces:
 - `frontend/` for the clinician-facing Next.js app
 - `backend/` for the FastAPI API and service layer
 
-## Phase 1 Status
+## Current Status
 
-Phase 1 establishes the monorepo structure, baseline manifests, environment templates, and minimal runnable app entrypoints. The backend currently exposes a health endpoint. The frontend currently includes a branded landing page and an app placeholder route that later phases will wire to authentication and live data.
+The repository now includes the monorepo scaffold plus backend foundation work:
+
+- FastAPI app wiring with CORS and environment-based settings
+- SQLAlchemy model definitions for users, patients, tags, visits, and subscriptions
+- Alembic setup with an initial schema migration
+- Clerk JWT verification scaffolding with a protected auth context route
+- Next.js Pages Router scaffold with a flat-color marketing shell and app placeholder route
 
 ## Repository Layout
 
@@ -71,12 +77,9 @@ The frontend expects the backend at `http://localhost:8000` by default.
 
 ## Next Steps
 
-Phase 2 should implement the backend application architecture in detail:
+The next phase should build the first real backend product surface:
 
-- configuration loading
-- database session setup
-- SQLAlchemy models
-- Alembic migration wiring
-- Clerk JWT verification
-- protected API routing
-
+- patient and visit CRUD
+- filtered patient listing
+- ownership-scoped query flows
+- tag management endpoints

@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -9,6 +10,13 @@ class Settings(BaseSettings):
     api_prefix: str = "/api"
     frontend_origins: str = "http://localhost:3000"
     sqlite_path: str = "data/app.db"
+    clerk_jwks_url: str | None = None
+    clerk_issuer: str | None = None
+    clerk_audience: str | None = None
+    openrouter_api_key: str | None = None
+    openrouter_model: str | None = None
+    resend_api_key: str | None = None
+    resend_from_email: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -17,8 +25,12 @@ class Settings(BaseSettings):
     )
 
     @property
+    def database_path(self) -> Path:
+        return Path(self.sqlite_path)
+
+    @property
     def database_url(self) -> str:
-        return f"sqlite:///{self.sqlite_path}"
+        return f"sqlite:///{self.database_path.as_posix()}"
 
     @property
     def cors_origins(self) -> list[str]:
@@ -28,8 +40,11 @@ class Settings(BaseSettings):
             if origin.strip()
         ]
 
+    @property
+    def clerk_auth_configured(self) -> bool:
+        return bool(self.clerk_jwks_url and self.clerk_issuer)
+
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-

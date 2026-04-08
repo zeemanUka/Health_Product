@@ -1,4 +1,3 @@
 # Alembic
 
-Database migration files will live in `alembic/versions/` starting in Phase 2.
-
+Alembic is configured for the backend and the initial schema migration now lives in `alembic/versions/`.
