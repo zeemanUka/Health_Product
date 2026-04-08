@@ -4,7 +4,7 @@ This folder contains the FastAPI backend for the clinician-facing consultation p
 
 ## Current Scope
 
-The current backend foundation includes:
+The current backend includes:
 
 - a production-shaped Python project
 - a FastAPI app entrypoint
@@ -14,6 +14,12 @@ The current backend foundation includes:
 - Clerk JWT verification scaffolding
 - a routed health endpoint
 - a protected auth context endpoint
+- patient CRUD endpoints
+- visit CRUD endpoints
+- filtered patient listing with search, date range, tags, sort, and pagination
+- distinct tag listing for the current user
+- ownership-scoped query behavior across patient and visit routes
+- backend tests for scoping and patient filtering behavior
 - Docker packaging
 
 ## Environment Variables
@@ -47,6 +53,12 @@ uvicorn app.main:app --reload
 
 ```bash
 curl http://localhost:8000/api/health
+```
+
+## Test
+
+```bash
+pytest -q
 ```
 
 ## Migrations

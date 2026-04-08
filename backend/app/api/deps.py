@@ -29,3 +29,7 @@ def get_current_user(
     auth_context: Annotated[AuthContext, Depends(get_auth_context)],
 ) -> UserAccount:
     return sync_user_account(db_session, auth_context)
+
+
+DBSession = Annotated[Session, Depends(get_db_session)]
+CurrentUser = Annotated[UserAccount, Depends(get_current_user)]
