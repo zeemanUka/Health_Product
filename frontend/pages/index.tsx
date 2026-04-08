@@ -1,6 +1,8 @@
+import { SignedIn, SignedOut } from "@clerk/nextjs";
 import Link from "next/link";
 
 import { MarketingShell } from "../components/MarketingShell";
+import { withClerkPublicProps } from "../lib/auth";
 import { apiUrl } from "../lib/env";
 
 
@@ -20,11 +22,11 @@ const productSignals = [
 ];
 
 const readinessItems = [
-  "Next.js Pages Router with TypeScript",
+  "Next.js Pages Router with Clerk-authenticated protected pages",
   "FastAPI service boundary with environment-based config",
-  "Placeholder subscription gate available",
-  "OpenRouter planned for note transformation",
-  "Resend planned for server-side email delivery",
+  "Placeholder subscription gate available in backend and frontend",
+  "OpenRouter note transformation endpoints already live",
+  "Resend-backed delivery endpoints ready for workflow UI",
 ];
 
 
@@ -41,9 +43,16 @@ export default function HomePage() {
             and email delivery by hand.
           </p>
           <div className="hero-actions">
-            <Link className="primary-action" href="/app">
-              Open app scaffold
-            </Link>
+            <SignedOut>
+              <Link className="primary-action" href="/sign-in" prefetch={false}>
+                Sign in to continue
+              </Link>
+            </SignedOut>
+            <SignedIn>
+              <Link className="primary-action" href="/app" prefetch={false}>
+                Open workspace
+              </Link>
+            </SignedIn>
             <a className="secondary-action" href="#product">
               Review scope
             </a>
@@ -56,7 +65,7 @@ export default function HomePage() {
           </div>
           <div className="hero-stat accent-panel">
             <span>Current state</span>
-            <strong>Subscription gate ready</strong>
+            <strong>Protected workspace ready</strong>
           </div>
         </div>
       </section>
@@ -73,13 +82,13 @@ export default function HomePage() {
       <section className="workflow-band" id="workflow">
         <div className="band-copy">
           <p className="eyebrow">Workflow direction</p>
-          <h2>Phase 1 focuses on shape, not placeholders that get thrown away.</h2>
+          <h2>The frontend now authenticates first and talks to the backend with session tokens.</h2>
         </div>
         <div className="band-card">
           <p>
-            The backend now includes scoped patient APIs and a placeholder
-            subscription gate, while the frontend exposes the flat-color settings
-            experience for activating that gated state.
+            The app now has a protected shell, a backend-aware settings surface,
+            and scaffolded pages for the clinician workflow without shipping
+            fake browser-side integrations.
           </p>
         </div>
       </section>
@@ -98,3 +107,6 @@ export default function HomePage() {
     </MarketingShell>
   );
 }
+
+
+export const getServerSideProps = withClerkPublicProps();

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 
 
@@ -19,9 +20,25 @@ export function MarketingShell({ children }: MarketingShellProps) {
           <a href="#workflow">Workflow</a>
           <a href="#readiness">Readiness</a>
         </nav>
+        <div className="topbar-actions">
+          <SignedOut>
+            <SignInButton mode="modal">
+              <button className="secondary-action" type="button">
+                Sign in
+              </button>
+            </SignInButton>
+          </SignedOut>
+          <SignedIn>
+            <Link className="primary-action" href="/app" prefetch={false}>
+              Open workspace
+            </Link>
+            <div className="user-button-frame">
+              <UserButton afterSignOutUrl="/" />
+            </div>
+          </SignedIn>
+        </div>
       </header>
       <main>{children}</main>
     </div>
   );
 }
-
