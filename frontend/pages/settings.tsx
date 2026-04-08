@@ -527,7 +527,7 @@ export default function SettingsPage() {
             <label className="toggle-card">
               <div>
                 <strong>Allow patient email delivery</strong>
-                <p>Keep the Resend-backed email send route available after draft review.</p>
+                <p>Keep the SMTP-backed email send route available after draft review.</p>
               </div>
               <input
                 checked={patientEmailEnabled}

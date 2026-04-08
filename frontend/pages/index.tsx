@@ -26,7 +26,7 @@ const readinessItems = [
   "FastAPI service boundary with environment-based config",
   "Placeholder subscription gate available in backend and frontend",
   "OpenRouter note transformation endpoints already live",
-  "Resend-backed delivery endpoints ready for workflow UI",
+  "SMTP-backed delivery endpoints ready for workflow UI",
 ];
 
 

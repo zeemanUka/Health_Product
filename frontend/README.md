@@ -101,6 +101,6 @@ Deployment notes:
 ## Production Readiness Notes
 
 - keep provider secrets out of the browser
-- use the backend for all OpenRouter and Resend interactions
+- use the backend for all OpenRouter and SMTP interactions
 - ensure the backend is migrated before pointing the frontend at a new deployment
 - replace placeholder billing before launch if paid access is intended to collect real money
